@@ -28,7 +28,6 @@ namespace DirectUI.Backends.SkiaSharp
         private static readonly long _modalRepaintIntervalTicks = Stopwatch.Frequency / 10;
         private bool _isDisposed;
 
-        // Win32 fallback (only on Windows) for precise positioning
 #if WINDOWS
         [DllImport("user32.dll", SetLastError = true)]
         private static extern bool SetWindowPos(
@@ -91,12 +90,10 @@ namespace DirectUI.Backends.SkiaSharp
             _mainWindow = new SilkNetSkiaWindow(
                 _title, _width, _height, this, isModal: false);
 
-            // Register fonts before initializing the window
             string fontPath = Path.Combine(AppContext.BaseDirectory, "Data", "Fonts", "Font Awesome 7 Free-Solid-900.otf");
             SilkNetTextService.RegisterFont("FontAwesomeSolid", fontPath);
 
 
-            // Pass the initial scale down to the window, which will apply it when its AppEngine is created.
             return _mainWindow.Initialize(uiDrawCallback, backgroundColor, initialScale);
         }
 
@@ -108,23 +105,19 @@ namespace DirectUI.Backends.SkiaSharp
             _mainWindow.IWindow.Initialize();
             _mainWindow.Render();
             _mainWindow.IWindow.IsVisible = true;
-            _mainWindow.AppEngine.MarkDirty(); // Ensure it stays dirty for the first real loop iteration
+            _mainWindow.AppEngine.MarkDirty();
 
             while (!_mainWindow.IWindow.IsClosing)
             {
-                // 1. Process all events for all windows. Input handlers will mark the UI as dirty.
                 _mainWindow.IWindow.DoEvents();
                 _activeModalWindow?.IWindow.DoEvents();
 
-                // 2. Check for other sources of change (like animations)
                 if (!_isDisposed && _mainWindow.AppEngine.HasActiveAnimations) _mainWindow.AppEngine.MarkDirty();
                 if (IsModalWindowOpen && _activeModalWindow?.AppEngine.HasActiveAnimations == true) _activeModalWindow.AppEngine.MarkDirty();
 
-                // 3. Decide if rendering is needed
                 bool mainDirty = !_isDisposed && _mainWindow.AppEngine.IsDirty;
                 bool modalDirty = IsModalWindowOpen && (_activeModalWindow?.AppEngine.IsDirty ?? false);
 
-                // Throttled repaint for the main window when a modal is active.
                 bool repaintMainBehindModal = false;
                 if (IsModalWindowOpen)
                 {
@@ -138,14 +131,12 @@ namespace DirectUI.Backends.SkiaSharp
 
                 if (mainDirty || modalDirty || repaintMainBehindModal)
                 {
-                    // Render main window if it's dirty, or if it's time for its throttled repaint.
                     if (mainDirty || repaintMainBehindModal)
                     {
                         _mainWindow.AppEngine.ClearDirtyFlag();
                         _mainWindow.Render();
                     }
 
-                    // Handle modal window logic
                     if (_activeModalWindow is not null)
                     {
                         if (modalDirty)
@@ -162,8 +153,6 @@ namespace DirectUI.Backends.SkiaSharp
                 }
                 else
                 {
-                    // Nothing to do, yield the CPU to reduce usage significantly.
-                    // A 10ms sleep polls at ~100fps, which is responsive enough for latent changes.
                     Thread.Sleep(10);
                 }
             }
@@ -179,7 +168,6 @@ namespace DirectUI.Backends.SkiaSharp
             if (IsModalWindowOpen || _mainWindow is null)
                 return;
 
-            // Compute centered coords relative to parent
             var parentPos = _mainWindow.IWindow.Position;
             var parentSize = _mainWindow.IWindow.Size;
             var center = new Vector2D<int>(
@@ -190,7 +178,6 @@ namespace DirectUI.Backends.SkiaSharp
             _onModalClosedCallback = onClosedCallback;
             _modalResultCode = -1;
 
-            // Create the modal window hidden off‐screen
             var offscreen = new Vector2D<int>(-10000, -10000);
             _activeModalWindow = new SilkNetSkiaWindow(
                 title, width, height, this, isModal: true, initialPosition: offscreen);
@@ -203,16 +190,13 @@ namespace DirectUI.Backends.SkiaSharp
                 return;
             }
 
-            // Force native handle creation (still hidden)
             _activeModalWindow.IWindow.Initialize();
 
-            // Tell the OS about the owner relationship
             var modalHwnd = _activeModalWindow.Handle;
             var parentHwnd = Handle;
             if (modalHwnd != IntPtr.Zero && parentHwnd != IntPtr.Zero)
                 SetWindowLongPtr(modalHwnd, GWL_HWNDPARENT, parentHwnd);
 
-            // Cross‐platform reposition (Win32 fallback on Windows)
             if (modalHwnd != IntPtr.Zero)
             {
 #if WINDOWS
@@ -227,13 +211,10 @@ namespace DirectUI.Backends.SkiaSharp
 #endif
             }
 
-            // Pre‐render the modal’s first frame off‐screen
             _activeModalWindow.Render();
 
-            // Now reveal the modal with no blank flash
             _activeModalWindow.IWindow.IsVisible = true;
 
-            // Disable and repaint the parent to avoid a blank‐frame
             if (parentHwnd != IntPtr.Zero)
             {
                 EnableWindow(parentHwnd, false);
@@ -256,7 +237,6 @@ namespace DirectUI.Backends.SkiaSharp
         {
             var parentHwnd = Handle;
 
-            // First, re-enable the parent window. The OS expects this during a modal teardown.
             if (parentHwnd != IntPtr.Zero)
             {
                 EnableWindow(parentHwnd, true);
@@ -264,15 +244,12 @@ namespace DirectUI.Backends.SkiaSharp
 
             if (_activeModalWindow is not null)
             {
-                // Now, before the OS can repaint, instantly move the modal far off-screen
-                // and hide it. This is the crucial step to prevent the visual glitch.
                 _activeModalWindow.IWindow.Position = new Vector2D<int>(-30000, -30000);
                 _activeModalWindow.IWindow.IsVisible = false;
                 _activeModalWindow.Dispose();
             }
             _activeModalWindow = null;
 
-            // After the modal is gone, bring the parent window to the foreground.
             if (parentHwnd != IntPtr.Zero)
             {
                 SetForegroundWindow(parentHwnd);

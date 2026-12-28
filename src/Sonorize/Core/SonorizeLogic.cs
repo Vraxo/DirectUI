@@ -26,12 +26,10 @@ public class SonorizeLogic : IAppLogic
     private readonly ArtistsView _artistsView;
     private readonly PlaylistsView _playlistsView;
 
-    // --- Navigation State ---
-    private int _activeSidebarIndex = 0; // 0 for Library, 1+ for playlists
+    private int _activeSidebarIndex = 0;
     private string _searchText = "";
     private int _rightClickedSongIndex = -1;
 
-    // --- Layout State ---
     private float _sidebarWidth = 230f;
 
 
@@ -43,7 +41,7 @@ public class SonorizeLogic : IAppLogic
         ConfigureWindowStyles(host);
 
         _menuBar = new(OpenSettingsModal);
-        _settingsWindow = new(_settings, _host, SaveState); // Pass Save action
+        _settingsWindow = new(_settings, _host, SaveState);
         _playbackManager = new PlaybackManager(new AudioPlayer());
         _playerBarView = new PlayerBarView(_playbackManager, _settings);
 
@@ -52,7 +50,6 @@ public class SonorizeLogic : IAppLogic
         _artistsView = new ArtistsView(_musicLibrary, OnArtistSelected);
         _playlistsView = new PlaylistsView(_musicLibrary, _settings, OnPlaylistSelected, OnCreatePlaylist);
 
-        // Start scanning for music files
         _musicLibrary.ScanDirectoriesAsync(_settings.Directories);
     }
 
@@ -119,17 +116,14 @@ public class SonorizeLogic : IAppLogic
     {
         _playbackManager.Update();
 
-        // If audio is playing, the UI needs to constantly redraw to update the seek slider.
-        // Mark the app engine as dirty to ensure the next frame is rendered.
         if (_playbackManager.IsPlaying)
         {
             _host.AppEngine.MarkDirty();
         }
 
-        float menuBarHeight = 0f; // No menubar in this design
+        float menuBarHeight = 0f;
         float playerBarHeight = 90f;
 
-        // Main layout using manual positioning for the two main panels
         var mainAreaPosition = new Vector2(0, menuBarHeight);
         var mainAreaSize = new Vector2(context.Renderer.RenderTargetSize.X, context.Renderer.RenderTargetSize.Y - menuBarHeight - playerBarHeight);
 
@@ -155,11 +149,9 @@ public class SonorizeLogic : IAppLogic
 
         UI.BeginVBoxContainer("sidebarContent", new Vector2(10, 20), 5, new Vector2(_sidebarWidth - 20, 0));
         {
-            // Logo
             UI.Text("logo", "Sonorize", style: new ButtonStyle { FontSize = 24 });
             UI.Separator(_sidebarWidth - 20, 1f, 10f);
 
-            // Library Button
             var navButtonStyle = new ButtonStylePack { Roundness = 0.1f };
             navButtonStyle.Normal.FillColor = DirectUI.Drawing.Colors.Transparent;
             navButtonStyle.Active.FillColor = new(0.15f, 0.15f, 0.15f, 1f);
@@ -174,16 +166,14 @@ public class SonorizeLogic : IAppLogic
                 _activeSidebarIndex = 0;
             }
 
-            // Playlists
             UI.Separator(_sidebarWidth - 20, 1f, 10f);
             UI.BeginHBoxContainer("playlistHeader", UI.Context.Layout.GetCurrentPosition(), 0, VAlignment.Center, 20);
             {
                 UI.Text("playlistsLabel", "PLAYLISTS", style: new ButtonStyle { FontSize = 12, FontColor = new(0.7f, 0.7f, 0.7f, 1f) });
 
-                // Spacer
                 var currentPos = UI.Context.Layout.GetCurrentPosition();
                 var textSize = context.TextService.MeasureText("PLAYLISTS", new ButtonStyle { FontSize = 12 });
-                UI.Context.Layout.AdvanceLayout(new Vector2(_sidebarWidth - 20 - textSize.X - 30 - 10, 0)); // Hacky spacer
+                UI.Context.Layout.AdvanceLayout(new Vector2(_sidebarWidth - 20 - textSize.X - 30 - 10, 0));
 
                 if (UI.Button("addPlaylist", "+", new Vector2(20, 20), layer: 10))
                 {
@@ -192,7 +182,6 @@ public class SonorizeLogic : IAppLogic
             }
             UI.EndHBoxContainer();
 
-            // Scrollable list of playlists
             float innerWidth = _sidebarWidth - 20;
             float scrollHeight = availableHeight - UI.Context.Layout.GetCurrentPosition().Y - 20;
             UI.BeginScrollableRegion("playlistScroll", new Vector2(innerWidth, scrollHeight));
@@ -219,18 +208,15 @@ public class SonorizeLogic : IAppLogic
         var contentHeight = mainAreaSize.Y;
         var contentPos = new Vector2(_sidebarWidth, 0);
 
-        // Draw background
         var contentBg = new BoxStyle { FillColor = new(18 / 255f, 18 / 255f, 18 / 255f, 1.0f), Roundness = 0, BorderLength = 0 };
         context.Renderer.DrawBox(new Vortice.Mathematics.Rect(contentPos.X, contentPos.Y, contentWidth, contentHeight), contentBg);
 
-        // --- Header Section ---
         float headerHeight = 40f;
         var headerPos = contentPos + new Vector2(20, 10);
         var headerWidth = contentWidth - 40;
 
         UI.BeginHBoxContainer("mainHeader", headerPos, 5, VAlignment.Center, headerHeight);
         {
-            // Title
             string title = "Your Library";
             if (_activeSidebarIndex > 0 && _activeSidebarIndex - 1 < _settings.Playlists.Count)
             {
@@ -238,7 +224,6 @@ public class SonorizeLogic : IAppLogic
             }
             UI.Text("mainContentTitle", title, style: new ButtonStyle { FontSize = 24 });
 
-            // Spacer to push button to the right
             var titleSize = context.TextService.MeasureText(title, new ButtonStyle { FontSize = 24 });
             var settingsButtonSize = new Vector2(30, 30);
             float spacerWidth = headerWidth - titleSize.X - settingsButtonSize.X;
@@ -247,7 +232,6 @@ public class SonorizeLogic : IAppLogic
                 UI.Context.Layout.AdvanceLayout(new Vector2(spacerWidth, 0));
             }
 
-            // Settings Button
             var theme = new ButtonStylePack { FontSize = 16, FontName = "Segoe UI Emoji", Roundness = 1f };
             theme.Normal.FillColor = Colors.Transparent;
             theme.Hover.FillColor = new Color(0.2f, 0.2f, 0.2f, 1f);
@@ -257,13 +241,11 @@ public class SonorizeLogic : IAppLogic
             }
         }
         UI.EndHBoxContainer();
-        // --- End Header Section ---
 
-        // Adjust grid position to be below the header
         var gridPos = new Vector2(contentPos.X + 10, headerPos.Y + headerHeight);
         var gridSize = new Vector2(
             contentWidth - 20,
-            contentHeight - headerHeight - 20 // 10px top padding (from header) + 10px bottom
+            contentHeight - headerHeight - 20
         );
 
         _libraryView.Draw(context, gridPos, gridSize, _activeSidebarIndex, _settings, _searchText);
@@ -345,12 +327,12 @@ public class SonorizeLogic : IAppLogic
     {
         _host.ModalWindowService.OpenModalWindow("Settings", 500, 400, _settingsWindow.Draw, resultCode =>
         {
-            if (resultCode == 0) // OK was clicked
+            if (resultCode == 0)
             {
                 _musicLibrary.ScanDirectoriesAsync(_settings.Directories);
                 SaveState();
             }
-            else // Reload settings if canceled
+            else
             {
                 _settings = LoadState();
             }

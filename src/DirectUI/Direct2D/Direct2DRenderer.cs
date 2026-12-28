@@ -11,16 +11,11 @@ using InputElementDescription = Vortice.Direct3D11.InputElementDescription;
 
 namespace DirectUI.Backends.Direct2D;
 
-/// <summary>
-/// A rendering backend that uses Direct2D to implement the IRenderer interface.
-/// It now holds a reference to the DuiGraphicsDevice to ensure it always uses a valid render target.
-/// </summary>
 public class Direct2DRenderer : IRenderer
 {
     private readonly DuiGraphicsDevice _graphicsDevice;
     private readonly Dictionary<Color, ID2D1SolidColorBrush> _brushCache = new();
 
-    // D3D resources for the cube
     private ID3D11Buffer? _cubeVertexBuffer;
     private ID3D11Buffer? _cubeIndexBuffer;
     private ID3D11Buffer? _cubeConstantBuffer;
@@ -31,11 +26,9 @@ public class Direct2DRenderer : IRenderer
     private ID3D11DepthStencilState? _cubeDepthStencilState;
 
 
-    // Internal text layout cache for DrawText method
     private readonly Dictionary<TextLayoutCacheKey, IDWriteTextLayout> _textLayoutCache = new();
     private readonly Dictionary<FontKey, IDWriteTextFormat> _textFormatCache = new();
 
-    // Internal cache key for text layouts (similar to UIResources.TextLayoutCacheKey)
     private readonly struct TextLayoutCacheKey : IEquatable<TextLayoutCacheKey>
     {
         public readonly string Text;
@@ -221,7 +214,6 @@ public class Direct2DRenderer : IRenderer
             _textLayoutCache[layoutKey] = textLayout;
         }
 
-        // A small vertical adjustment to compensate for font metrics making text appear slightly too low when using ParagraphAlignment.Center.
         float yOffsetCorrection = (alignment.Vertical == VAlignment.Center) ? -1.5f : 0f;
 
         renderTarget.DrawTextLayout(new Vector2(origin.X, origin.Y + yOffsetCorrection), textLayout, textBrush, Vortice.Direct2D1.DrawTextOptions.None);
@@ -239,7 +231,6 @@ public class Direct2DRenderer : IRenderer
 
     public void Flush()
     {
-        // Direct2D is an immediate-mode API in this context, no flush needed.
     }
 
     public void Cleanup()
@@ -277,7 +268,6 @@ public class Direct2DRenderer : IRenderer
         var renderTarget = _graphicsDevice.RenderTarget;
         if (renderTarget is null)
         {
-            // Don't log here to avoid spam on resize. The caller will just not draw.
             return null;
         }
 
@@ -351,51 +341,45 @@ public class Direct2DRenderer : IRenderer
 
         var vertices = new[]
         {
-            // Front face (-Z) - Red - (TL, TR, BR, BL) - Clockwise
-            new Vector4(-1.0f,  1.0f, -1.0f, 1.0f), new Vector4(1.0f, 0.0f, 0.0f, 1.0f), // 0
-            new Vector4( 1.0f,  1.0f, -1.0f, 1.0f), new Vector4(1.0f, 0.0f, 0.0f, 1.0f), // 1
-            new Vector4( 1.0f, -1.0f, -1.0f, 1.0f), new Vector4(1.0f, 0.0f, 0.0f, 1.0f), // 2
-            new Vector4(-1.0f, -1.0f, -1.0f, 1.0f), new Vector4(1.0f, 0.0f, 0.0f, 1.0f), // 3
+            new Vector4(-1.0f,  1.0f, -1.0f, 1.0f), new Vector4(1.0f, 0.0f, 0.0f, 1.0f),
+            new Vector4( 1.0f,  1.0f, -1.0f, 1.0f), new Vector4(1.0f, 0.0f, 0.0f, 1.0f),
+            new Vector4( 1.0f, -1.0f, -1.0f, 1.0f), new Vector4(1.0f, 0.0f, 0.0f, 1.0f),
+            new Vector4(-1.0f, -1.0f, -1.0f, 1.0f), new Vector4(1.0f, 0.0f, 0.0f, 1.0f),
 
-            // Back face (+Z) - Green - (TR, TL, BL, BR) - Clockwise
-            new Vector4( 1.0f,  1.0f, 1.0f, 1.0f), new Vector4(0.0f, 1.0f, 0.0f, 1.0f), // 4
-            new Vector4(-1.0f,  1.0f, 1.0f, 1.0f), new Vector4(0.0f, 1.0f, 0.0f, 1.0f), // 5
-            new Vector4(-1.0f, -1.0f, 1.0f, 1.0f), new Vector4(0.0f, 1.0f, 0.0f, 1.0f), // 6
-            new Vector4( 1.0f, -1.0f, 1.0f, 1.0f), new Vector4(0.0f, 1.0f, 0.0f, 1.0f), // 7
+            new Vector4( 1.0f,  1.0f, 1.0f, 1.0f), new Vector4(0.0f, 1.0f, 0.0f, 1.0f),
+            new Vector4(-1.0f,  1.0f, 1.0f, 1.0f), new Vector4(0.0f, 1.0f, 0.0f, 1.0f),
+            new Vector4(-1.0f, -1.0f, 1.0f, 1.0f), new Vector4(0.0f, 1.0f, 0.0f, 1.0f),
+            new Vector4( 1.0f, -1.0f, 1.0f, 1.0f), new Vector4(0.0f, 1.0f, 0.0f, 1.0f),
 
-            // Top face (+Y) - Blue - (TL, TR, BR, BL) - Clockwise
-            new Vector4(-1.0f, 1.0f,  1.0f, 1.0f), new Vector4(0.0f, 0.0f, 1.0f, 1.0f), // 8
-            new Vector4( 1.0f, 1.0f,  1.0f, 1.0f), new Vector4(0.0f, 0.0f, 1.0f, 1.0f), // 9
-            new Vector4( 1.0f, 1.0f, -1.0f, 1.0f), new Vector4(0.0f, 0.0f, 1.0f, 1.0f), // 10
-            new Vector4(-1.0f, 1.0f, -1.0f, 1.0f), new Vector4(0.0f, 0.0f, 1.0f, 1.0f), // 11
+            new Vector4(-1.0f, 1.0f,  1.0f, 1.0f), new Vector4(0.0f, 0.0f, 1.0f, 1.0f),
+            new Vector4( 1.0f, 1.0f,  1.0f, 1.0f), new Vector4(0.0f, 0.0f, 1.0f, 1.0f),
+            new Vector4( 1.0f, 1.0f, -1.0f, 1.0f), new Vector4(0.0f, 0.0f, 1.0f, 1.0f),
+            new Vector4(-1.0f, 1.0f, -1.0f, 1.0f), new Vector4(0.0f, 0.0f, 1.0f, 1.0f),
 
-            // Bottom face (-Y) - Yellow - (BL, BR, TR, TL) - Clockwise
-            new Vector4(-1.0f, -1.0f, -1.0f, 1.0f), new Vector4(1.0f, 1.0f, 0.0f, 1.0f), // 12
-            new Vector4( 1.0f, -1.0f, -1.0f, 1.0f), new Vector4(1.0f, 1.0f, 0.0f, 1.0f), // 13
-            new Vector4( 1.0f, -1.0f,  1.0f, 1.0f), new Vector4(1.0f, 1.0f, 0.0f, 1.0f), // 14
-            new Vector4(-1.0f, -1.0f,  1.0f, 1.0f), new Vector4(1.0f, 1.0f, 0.0f, 1.0f), // 15
+            new Vector4(-1.0f, -1.0f, -1.0f, 1.0f), new Vector4(1.0f, 1.0f, 0.0f, 1.0f),
+            new Vector4( 1.0f, -1.0f, -1.0f, 1.0f), new Vector4(1.0f, 1.0f, 0.0f, 1.0f),
+            new Vector4( 1.0f, -1.0f,  1.0f, 1.0f), new Vector4(1.0f, 1.0f, 0.0f, 1.0f),
+            new Vector4(-1.0f, -1.0f,  1.0f, 1.0f), new Vector4(1.0f, 1.0f, 0.0f, 1.0f),
 
-            // Left face (-X) - Cyan - (TL, TR, BR, BL) - Clockwise
-            new Vector4(-1.0f,  1.0f,  1.0f, 1.0f), new Vector4(0.0f, 1.0f, 1.0f, 1.0f), // 16
-            new Vector4(-1.0f,  1.0f, -1.0f, 1.0f), new Vector4(0.0f, 1.0f, 1.0f, 1.0f), // 17
-            new Vector4(-1.0f, -1.0f, -1.0f, 1.0f), new Vector4(0.0f, 1.0f, 1.0f, 1.0f), // 18
-            new Vector4(-1.0f, -1.0f,  1.0f, 1.0f), new Vector4(0.0f, 1.0f, 1.0f, 1.0f), // 19
+            new Vector4(-1.0f,  1.0f,  1.0f, 1.0f), new Vector4(0.0f, 1.0f, 1.0f, 1.0f),
+            new Vector4(-1.0f,  1.0f, -1.0f, 1.0f), new Vector4(0.0f, 1.0f, 1.0f, 1.0f),
+            new Vector4(-1.0f, -1.0f, -1.0f, 1.0f), new Vector4(0.0f, 1.0f, 1.0f, 1.0f),
+            new Vector4(-1.0f, -1.0f,  1.0f, 1.0f), new Vector4(0.0f, 1.0f, 1.0f, 1.0f),
 
-            // Right face (+X) - Magenta - (TL, TR, BR, BL) - Clockwise
-            new Vector4( 1.0f,  1.0f, -1.0f, 1.0f), new Vector4(1.0f, 0.0f, 1.0f, 1.0f), // 20
-            new Vector4( 1.0f,  1.0f,  1.0f, 1.0f), new Vector4(1.0f, 0.0f, 1.0f, 1.0f), // 21
-            new Vector4( 1.0f, -1.0f,  1.0f, 1.0f), new Vector4(1.0f, 0.0f, 1.0f, 1.0f), // 22
-            new Vector4( 1.0f, -1.0f, -1.0f, 1.0f), new Vector4(1.0f, 0.0f, 1.0f, 1.0f)  // 23
+            new Vector4( 1.0f,  1.0f, -1.0f, 1.0f), new Vector4(1.0f, 0.0f, 1.0f, 1.0f),
+            new Vector4( 1.0f,  1.0f,  1.0f, 1.0f), new Vector4(1.0f, 0.0f, 1.0f, 1.0f),
+            new Vector4( 1.0f, -1.0f,  1.0f, 1.0f), new Vector4(1.0f, 0.0f, 1.0f, 1.0f),
+            new Vector4( 1.0f, -1.0f, -1.0f, 1.0f), new Vector4(1.0f, 0.0f, 1.0f, 1.0f)
         };
 
         var indices = new ushort[]
         {
-            0,  1,  2,      0,  2,  3,    // Front
-            4,  5,  6,      4,  6,  7,    // Back
-            8,  9,  10,     8,  10, 11,   // Top
-            12, 13, 14,     12, 14, 15,  // Bottom
-            16, 17, 18,     16, 18, 19,  // Left
-            20, 21, 22,     20, 22, 23   // Right
+            0,  1,  2,      0,  2,  3,
+            4,  5,  6,      4,  6,  7,
+            8,  9,  10,     8,  10, 11,
+            12, 13, 14,     12, 14, 15,
+            16, 17, 18,     16, 18, 19,
+            20, 21, 22,     20, 22, 23
         };
 
         _cubeVertexBuffer = d3dDevice.CreateBuffer(vertices, BindFlags.VertexBuffer);
@@ -485,8 +469,6 @@ float4 PS(PS_Input input) : SV_TARGET
             return;
         }
 
-        // --- ASPECT RATIO FIX ---
-        // Prevent division by zero if the window is minimized or has zero height.
         if (RenderTargetSize.Y < 1.0f)
         {
             return;
@@ -494,13 +476,10 @@ float4 PS(PS_Input input) : SV_TARGET
 
         var view = Matrix4x4.CreateLookAt(new Vector3(0, 0, -5), Vector3.Zero, Vector3.UnitY);
 
-        // --- CHANGE: Switch to Orthographic Projection ---
-        // This removes perspective distortion, so faces don't change size based on distance.
         float aspectRatio = RenderTargetSize.X / RenderTargetSize.Y;
-        float viewHeight = 4.0f; // Defines the vertical size of the viewing volume
+        float viewHeight = 4.0f;
         float viewWidth = viewHeight * aspectRatio;
         var proj = Matrix4x4.CreateOrthographic(viewWidth, viewHeight, 0.1f, 100.0f);
-        // --- END CHANGE ---
 
         var world = Matrix4x4.CreateFromYawPitchRoll(
             (float)DateTime.Now.TimeOfDay.TotalSeconds,
@@ -531,15 +510,12 @@ float4 PS(PS_Input input) : SV_TARGET
             d3dContext.DrawIndexed(36, 0, 0);
         }
 
-        // Unbind render targets before flushing, to release control for Direct2D
         d3dContext.OMSetRenderTargets(new ID3D11RenderTargetView(0));
 
-        // Flush the 3D commands to ensure they are executed before D2D begins drawing.
         d3dContext.Flush();
     }
 
     public void DrawImage(byte[] imageData, string imageKey, Rect destination)
     {
-        //throw new NotImplementedException();
     }
 }

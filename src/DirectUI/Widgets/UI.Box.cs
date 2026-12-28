@@ -5,12 +5,6 @@ namespace DirectUI;
 
 public static partial class UI
 {
-    /// <summary>
-    /// Draws a simple styled box.
-    /// </summary>
-    /// <param name="id">A unique identifier for the box.</param>
-    /// <param name="size">The logical size of the box.</param>
-    /// <param name="style">The style to apply to the box.</param>
     public static void Box(string id, Vector2 size, BoxStyle? style = null)
     {
         if (!IsContextValid()) return;
@@ -22,7 +16,6 @@ public static partial class UI
         var physicalSize = logicalSize * scale;
         var drawPos = context.Layout.ApplyLayout(Vector2.Zero);
 
-        // New: Automatically adjust vertical position for HBox alignment
         if (Context.Layout.IsInLayoutContainer() && Context.Layout.PeekContainer() is HBoxContainerState hbox)
         {
             if (hbox.VerticalAlignment != VAlignment.Top && hbox.FixedRowHeight.HasValue)

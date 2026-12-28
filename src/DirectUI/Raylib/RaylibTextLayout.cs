@@ -1,14 +1,9 @@
-﻿// DirectUI/Backends/Raylib/RaylibTextLayout.cs
-using DirectUI.Core;
-using Raylib_cs; // Raylib specific library
+﻿using DirectUI.Core;
+using Raylib_cs;
 using System.Numerics;
 
 namespace DirectUI.Backends.Raylib;
 
-/// <summary>
-/// A Raylib-specific implementation of the ITextLayout interface.
-/// This class stores text and provides approximate metrics.
-/// </summary>
 internal class RaylibTextLayout : ITextLayout
 {
     public Vector2 Size { get; }
@@ -21,24 +16,19 @@ internal class RaylibTextLayout : ITextLayout
         Text = text;
         _raylibFont = preloadedFont;
 
-        // Measure using the integer size the font was generated with to ensure 1:1 metrics.
         Size = Raylib.MeasureTextEx(_raylibFont, text, atlasSize, atlasSize / 10f);
     }
 
     public TextHitTestMetrics HitTestTextPosition(int textPosition, bool isTrailingHit)
     {
-        // Raylib doesn't provide fine-grained text metrics per character easily.
-        // This is a rough approximation based on overall text width.
         if (string.IsNullOrEmpty(Text)) return new TextHitTestMetrics(Vector2.Zero, Vector2.Zero);
 
         float approxCharWidth = Size.X / Text.Length;
         float x = textPosition * approxCharWidth;
         float width = approxCharWidth;
 
-        // Adjust x if it's a trailing hit, to measure the position AFTER the character
         if (isTrailingHit) x += approxCharWidth;
 
-        // Clamp to prevent out-of-bounds positions
         x = Math.Clamp(x, 0, Size.X);
 
         return new TextHitTestMetrics(new Vector2(x, 0), new Vector2(width, Size.Y));
@@ -46,7 +36,6 @@ internal class RaylibTextLayout : ITextLayout
 
     public TextHitTestResult HitTestPoint(Vector2 point)
     {
-        // This is a rough approximation for hit testing in Raylib
         if (string.IsNullOrEmpty(Text))
         {
             return new TextHitTestResult(0, false, false, new TextHitTestMetrics(Vector2.Zero, Vector2.Zero));
@@ -64,17 +53,15 @@ internal class RaylibTextLayout : ITextLayout
             isTrailingHit = (point.X % approxCharWidth) > (approxCharWidth / 2f);
         }
 
-        // Caret position can be one past the last character (i.e., at the end of the string).
         textPosition = Math.Clamp(textPosition, 0, Text.Length);
-        if (isTrailingHit && textPosition < Text.Length) // If it's a trailing hit and not at the very end
+        if (isTrailingHit && textPosition < Text.Length)
         {
             textPosition++;
         }
-        textPosition = Math.Clamp(textPosition, 0, Text.Length); // Final clamp
+        textPosition = Math.Clamp(textPosition, 0, Text.Length);
 
-        // Recalculate metrics for the specific hit position
         float hitMetricX = (textPosition == 0) ? 0 : (textPosition * approxCharWidth);
-        if (isTrailingHit && textPosition > 0) hitMetricX -= approxCharWidth; // Adjust if hit is trailing edge
+        if (isTrailingHit && textPosition > 0) hitMetricX -= approxCharWidth;
 
         return new TextHitTestResult(textPosition, isTrailingHit, isInside,
             new TextHitTestMetrics(new Vector2(hitMetricX, 0), new Vector2(approxCharWidth, Size.Y)));
@@ -82,7 +69,5 @@ internal class RaylibTextLayout : ITextLayout
 
     public void Dispose()
     {
-        // This object doesn't own the font resource, so it does not dispose it.
-        // FontManager is responsible for unloading fonts.
     }
 }

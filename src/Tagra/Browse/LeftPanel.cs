@@ -33,7 +33,7 @@ public class LeftPanel
         UI.Text("search_label", "Search by Tags");
         if (UI.InputText("search_bar", ref _app.SearchText, new Vector2(innerWidth, 28f), placeholderText: "e.g., cat vacation").EnterPressed)
         {
-            _app.HandleSearch(); // Trigger search explicitly on Enter
+            _app.HandleSearch();
         }
 
         UI.Separator(innerWidth);
@@ -42,7 +42,6 @@ public class LeftPanel
         var scrollHeight = availableHeight - (UI.Context.Layout.GetCurrentPosition().Y - currentY);
         UI.BeginScrollableRegion("tags_scroll", new Vector2(innerWidth, scrollHeight), out var scrollInnerWidth);
 
-        // Load tag button style from StyleManager
         var tagButtonStyle = StyleManager.Get<ButtonStylePack>("TagButton");
 
         foreach (var tag in _app.AllTags)
@@ -51,11 +50,11 @@ public class LeftPanel
             {
                 if (_app.SearchText == tag.Name)
                 {
-                    _app.SearchText = ""; // Clicking the active tag deselects it
+                    _app.SearchText = "";
                 }
                 else
                 {
-                    _app.SearchText = tag.Name; // Click a tag to search for it
+                    _app.SearchText = tag.Name;
                 }
             }
         }
@@ -70,16 +69,14 @@ public class LeftPanel
         var context = UI.Context;
         var scale = context.UIScale;
 
-        // 1. Define bounds and get style for the entire widget
         var logicalSize = new Vector2(width, 24f);
         var startPos = context.Layout.GetCurrentPosition();
         var physicalBounds = new Rect(startPos.X * scale, startPos.Y * scale, logicalSize.X * scale, logicalSize.Y * scale);
 
-        // 2. Use DrawButtonPrimitive for interaction and background. It returns the animated state.
         var clickResult = UI.DrawButtonPrimitive(
             $"tag_btn_{tag.Id}".GetHashCode(),
             physicalBounds,
-            "", // No text, we draw content ourselves
+            "",
             theme,
             disabled: false,
             textAlignment: new Alignment(HAlignment.Left, VAlignment.Center),
@@ -91,7 +88,6 @@ public class LeftPanel
             isActive: isActive
         );
 
-        // 3. Draw custom content (circle and text) inside the animated renderBounds
         float padding = 5f * scale;
 
         if (_app.Settings.TagDisplay == TagDisplayMode.Emoji && !string.IsNullOrEmpty(tag.Emoji))
@@ -107,7 +103,6 @@ public class LeftPanel
         }
         else
         {
-            // Draw circle
             float circleDiameter = 10f * scale;
             var circleCenterY = renderBounds.Y + renderBounds.Height / 2f;
             var circleRect = new Rect(renderBounds.X + padding, circleCenterY - circleDiameter / 2f, circleDiameter, circleDiameter);
@@ -115,25 +110,23 @@ public class LeftPanel
             var circleStyle = new BoxStyle { FillColor = circleColor, Roundness = 1.0f, BorderLength = 0f };
             context.Renderer.DrawBox(circleRect, circleStyle);
 
-            // Draw text
             var textStartX = circleRect.Right + padding;
             var textRenderBounds = new Rect(
                 textStartX,
                 renderBounds.Y,
-                renderBounds.Width - (textStartX - renderBounds.X) - padding, // Add padding on the right
+                renderBounds.Width - (textStartX - renderBounds.X) - padding,
                 renderBounds.Height
             );
 
             UI.DrawTextPrimitive(
                 textRenderBounds,
                 $"{tag.Name} ({tag.FileCount})",
-                animatedStyle, // Use the animated style for correct color, etc.
+                animatedStyle,
                 new Alignment(HAlignment.Left, VAlignment.Center),
                 Vector2.Zero
             );
         }
 
-        // 4. Advance the layout manually
         context.Layout.AdvanceLayout(logicalSize);
 
         return clickResult != ClickResult.None;

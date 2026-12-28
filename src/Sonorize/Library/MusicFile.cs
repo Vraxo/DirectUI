@@ -1,5 +1,4 @@
-﻿// Sonorize/Source/Data/MusicFile.cs
-namespace Sonorize.Library;
+﻿namespace Sonorize.Library;
 
 public class MusicFile
 {

@@ -1,5 +1,4 @@
-﻿// Entire file content here
-using DirectUI.Core;
+﻿using DirectUI.Core;
 using DirectUI.Input;
 using Vortice.Mathematics;
 using SizeI = Vortice.Mathematics.SizeI;
@@ -17,9 +16,8 @@ public class Win32WindowHost : Win32Window, IWindowHost, IModalWindowService
     private readonly System.Diagnostics.Stopwatch _throttleTimer = new();
     private long _lastModalRepaintTicks;
     private static readonly long _modalRepaintIntervalTicks = System.Diagnostics.Stopwatch.Frequency / 10;
-    private bool _isCtrlDown; // For zoom
+    private bool _isCtrlDown;
 
-    // --- Logic moved from Application.cs ---
     private static readonly List<Win32Window> s_windows = [];
     private static bool s_isRunning = false;
 
@@ -66,10 +64,8 @@ public class Win32WindowHost : Win32Window, IWindowHost, IModalWindowService
     {
         Console.WriteLine("Win32WindowHost initializing...");
 
-        // Initialize shared resources required by the Win32 backend.
         SharedGraphicsResources.Initialize();
 
-        // Create the window before initializing services, as the window handle is required.
         if (!base.Create())
         {
             Console.WriteLine("Win32WindowHost failed to create its window handle.");
@@ -107,7 +103,6 @@ public class Win32WindowHost : Win32Window, IWindowHost, IModalWindowService
         (appServices?.Renderer as Backends.Direct2DRenderer)?.Cleanup();
         appServices?.GraphicsDevice.Cleanup();
 
-        // Cleanup shared resources when the host is disposed.
         SharedGraphicsResources.Cleanup();
 
         appServices = null;
@@ -184,7 +179,6 @@ public class Win32WindowHost : Win32Window, IWindowHost, IModalWindowService
         s_isRunning = false;
         NativeMethods.PostQuitMessage(0);
     }
-    // --- End of logic moved from Application.cs ---
 
     protected override void OnPaint()
     {
@@ -202,8 +196,6 @@ public class Win32WindowHost : Win32Window, IWindowHost, IModalWindowService
                 appServices.GraphicsDevice.RenderTarget.Clear(appServices.AppEngine.BackgroundColor);
             }
 
-            // If a modal is open, this host window is disabled and should not process UI logic.
-            // Just clearing the background is enough to keep it from looking "wiped" by the OS.
             if (!IsModalWindowOpen)
             {
                 appServices?.AppEngine?.UpdateAndRender(appServices.Renderer, appServices.TextService);
@@ -379,10 +371,6 @@ public class Win32WindowHost : Win32Window, IWindowHost, IModalWindowService
         activeModalWindow.Close();
     }
 
-    /// <summary>
-    /// This method is now a fallback for cleanup, but the primary notification
-    /// comes from NotifyModalHasClosed.
-    /// </summary>
     private void HandleModalLifecycle()
     {
         if (activeModalWindow is null)
@@ -390,8 +378,6 @@ public class Win32WindowHost : Win32Window, IWindowHost, IModalWindowService
             return;
         }
 
-        // If the handle is zero, it means the window was destroyed, but our new
-        // notification mechanism might have already handled it. This is a safety net.
         if (activeModalWindow.Handle == IntPtr.Zero && !_isModalClosing)
         {
             Console.WriteLine("[LIFECYCLE-FALLBACK] Cleaning up orphaned modal window.");
@@ -399,19 +385,14 @@ public class Win32WindowHost : Win32Window, IWindowHost, IModalWindowService
         }
     }
 
-    /// <summary>
-    /// Called directly by the ModalWindow from its OnDestroy method.
-    /// This is the new, reliable way to trigger the close callback.
-    /// </summary>
     public void NotifyModalHasClosed()
     {
-        if (_isModalClosing) return; // Re-entrancy guard
+        if (_isModalClosing) return;
         _isModalClosing = true;
 
         Console.WriteLine($"Modal window closed. Result: {modalResultCode}");
         onModalClosedCallback?.Invoke(modalResultCode);
 
-        // The modal window is already disposing, so we just clear our references to it.
         activeModalWindow = null;
         onModalClosedCallback = null;
         modalResultCode = 0;

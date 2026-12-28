@@ -36,12 +36,11 @@ public class LibraryView
 
     public void Draw(UIContext context, Vector2 position, Vector2 size, int activeSidebarIndex, Settings settings, string? searchText)
     {
-        // Determine which list of files to show
-        if (activeSidebarIndex == 0) // "Your Library"
+        if (activeSidebarIndex == 0)
         {
             _currentViewFiles = _musicLibrary.Files;
         }
-        else // A playlist is selected
+        else
         {
             int playlistIndex = activeSidebarIndex - 1;
             if (playlistIndex >= 0 && playlistIndex < settings.Playlists.Count)
@@ -50,11 +49,10 @@ public class LibraryView
             }
             else
             {
-                _currentViewFiles = new List<MusicFile>(); // Should not happen
+                _currentViewFiles = new List<MusicFile>();
             }
         }
 
-        // Apply search text filter on top
         if (!string.IsNullOrWhiteSpace(searchText))
         {
             _currentViewFiles = _currentViewFiles.Where(f =>
@@ -63,7 +61,6 @@ public class LibraryView
                 f.Album.Contains(searchText, StringComparison.OrdinalIgnoreCase)).ToList();
         }
 
-        // Keep the playback manager's tracklist in sync with the *currently viewed* list.
         _playbackManager.SetTracklist(_currentViewFiles);
 
         int previousSelectedTrackIndex = _selectedTrackIndex;
@@ -89,7 +86,6 @@ public class LibraryView
 
         bool selectionChanged = _selectedTrackIndex != previousSelectedTrackIndex;
 
-        // Sync state between UI selection and playback manager
         if (_settings.PlayOnDoubleClick)
         {
             if (rowDoubleClicked)
@@ -97,7 +93,7 @@ public class LibraryView
                 _playbackManager.Play(_selectedTrackIndex);
             }
         }
-        else // Play on single click
+        else
         {
             if (selectionChanged)
             {
@@ -105,8 +101,6 @@ public class LibraryView
             }
         }
 
-        // This ensures the grid selection updates if the song changes automatically (e.g., `Next()`).
-        // The index here is relative to the `_currentViewFiles` list.
         if (_selectedTrackIndex != _playbackManager.CurrentTrackIndex)
         {
             _selectedTrackIndex = _playbackManager.CurrentTrackIndex;

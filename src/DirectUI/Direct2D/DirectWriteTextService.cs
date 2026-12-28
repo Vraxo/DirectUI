@@ -1,14 +1,9 @@
-﻿// DirectUI/Backends/DirectWriteTextService.cs
-using DirectUI.Core;
+﻿using DirectUI.Core;
 using System.Numerics;
 using Vortice.DirectWrite;
 
 namespace DirectUI.Backends.Direct2D;
 
-/// <summary>
-/// An implementation of ITextService that uses DirectWrite.
-/// It manages caches for text formats, layouts, and measured sizes.
-/// </summary>
 public class DirectWriteTextService : ITextService
 {
     private readonly IDWriteFactory _dwriteFactory;
@@ -16,7 +11,6 @@ public class DirectWriteTextService : ITextService
     private readonly Dictionary<TextLayoutCacheKey, ITextLayout> _textLayoutCache = new();
     private readonly Dictionary<(string, FontKey), Vector2> _textSizeCache = new();
 
-    // Internal cache key structs
     internal readonly struct FontKey(ButtonStyle style) : IEquatable<FontKey>
     {
         private readonly string FontName = style.FontName;
@@ -77,7 +71,7 @@ public class DirectWriteTextService : ITextService
         }
 
         var textFormat = GetOrCreateTextFormat(style);
-        if (textFormat is null) return null!; // Should ideally return a null object or throw.
+        if (textFormat is null) return null!;
 
         var dwriteLayout = _dwriteFactory.CreateTextLayout(text, textFormat, maxSize.X, maxSize.Y);
         dwriteLayout.TextAlignment = alignment.Horizontal switch
@@ -95,7 +89,7 @@ public class DirectWriteTextService : ITextService
             _ => ParagraphAlignment.Near
         };
 
-        var newLayout = new DirectWriteTextLayout(dwriteLayout, text); // Passed 'text' as the second argument
+        var newLayout = new DirectWriteTextLayout(dwriteLayout, text);
         _textLayoutCache[layoutKey] = newLayout;
         return newLayout;
     }

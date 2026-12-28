@@ -1,9 +1,5 @@
 ﻿namespace Daw.Song;
 
-/// <summary>
-/// Represents a single musical note on the timeline.
-/// Now a mutable class to allow for interactive editing.
-/// </summary>
 public class NoteEvent
 {
     public int StartTimeMs { get; set; }

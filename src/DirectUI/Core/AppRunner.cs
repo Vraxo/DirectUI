@@ -1,6 +1,6 @@
 using DirectUI.Backends.SDL3;
 using DirectUI.Backends.SkiaSharp;
-using DirectUI.Core; // Added for IWindowHost
+using DirectUI.Core;
 using DirectUI.Styling;
 using DirectUI.Backends.Direct2D;
 using DirectUI.Backends.Raylib;
@@ -16,13 +16,10 @@ public static class ApplicationRunner
         IWindowHost? host = null;
         IAppLogic? appLogic = null;
 
-        // Load settings at the very beginning of the application run.
         var settings = SettingsManager.LoadSettings();
 
-        // Load styles from YAML file.
         StyleManager.LoadStylesFromFile(Path.Combine(AppContext.BaseDirectory, "Data", "styles.yaml"));
 
-        // Define a guarded save action to prevent saving more than once on exit.
         Action? saveAction = null;
 
         try
@@ -40,10 +37,8 @@ public static class ApplicationRunner
 
             appLogic = appLogicFactory(host);
 
-            // Pass the loaded scale to the host during initialization.
-            if (host.Initialize(appLogic.DrawUI, new Vortice.Mathematics.Color4(45 / 255f, 45 / 255f, 45 / 255f, 1.0f), settings.UIScale)) // #2D2D2D
+            if (host.Initialize(appLogic.DrawUI, new Vortice.Mathematics.Color4(45 / 255f, 45 / 255f, 45 / 255f, 1.0f), settings.UIScale))
             {
-                // --- FIX: Define the save action AFTER the host and its AppEngine are initialized. ---
                 saveAction = () =>
                 {
                     if (_isSavedOnExit || appLogic is null) return;
@@ -51,7 +46,6 @@ public static class ApplicationRunner
                     Console.WriteLine("Exit detected. Saving application state...");
                     appLogic.SaveState();
 
-                    // Save DirectUI settings on exit.
                     if (host?.AppEngine is not null)
                     {
                         settings.UIScale = host.AppEngine.UIScale;
@@ -62,7 +56,6 @@ public static class ApplicationRunner
                     _isSavedOnExit = true;
                 };
 
-                // Hook into the AppDomain.ProcessExit event AFTER initialization.
                 AppDomain.CurrentDomain.ProcessExit += (sender, e) =>
                 {
                     saveAction?.Invoke();
@@ -81,8 +74,6 @@ public static class ApplicationRunner
         }
         finally
         {
-            // The finally block is executed on a clean shutdown (e.g., closing the GUI window).
-            // We call the same guarded save action here.
             saveAction?.Invoke();
 
             host?.Cleanup();
@@ -90,6 +81,4 @@ public static class ApplicationRunner
         }
     }
 
-    // Removed specific RunRaylib, RunDirect2D, RunSDL3 methods
-    // as their logic is now encapsulated within their respective IWindowHost implementations.
 }

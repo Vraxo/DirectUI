@@ -13,7 +13,6 @@ namespace Daw.PianoRoll;
 
 public class PianoRollView
 {
-    // --- State & Child Views ---
     private readonly PianoRollState _state = new();
     private readonly VelocityPaneView _velocityPaneView = new();
     private MidiTrack? _activeTrack;
@@ -21,17 +20,15 @@ public class PianoRollView
     private PianoRollTool _currentTool;
     private readonly bool[] _isBlackKey = new bool[12];
 
-    // --- Drag state for multi-note move ---
     private Dictionary<NoteEvent, (int StartTime, int Pitch)> _dragStartStates = new();
 
 
-    // Public accessors for linked views (like Timeline)
     public Vector2 GetPanOffset() => _state.PanOffset;
     public float GetZoom() => _state.Zoom;
 
     public PianoRollView()
     {
-        var blackKeys = new[] { 1, 3, 6, 8, 10 }; // C#, D#, F#, G#, A#
+        var blackKeys = new[] { 1, 3, 6, 8, 10 };
         for (int i = 0; i < 12; i++)
         {
             _isBlackKey[i] = blackKeys.Contains(i);
@@ -60,7 +57,6 @@ public class PianoRollView
         }
         else
         {
-            // Center the "No track selected" text
             var textSize = UI.Context.TextService.MeasureText("No track selected. Please add or select a track.", new ButtonStyle());
             var textPos = new Vector2(
                 gridArea.X + (gridArea.Width - textSize.X) / 2,
@@ -72,7 +68,6 @@ public class PianoRollView
 
     public void DrawVelocityPane(Rect velocityArea, Song song)
     {
-        // Delegate drawing and input handling to the specialized child view
         _velocityPaneView.Draw(velocityArea, UI.Context, _state, _activeTrack, song, _state.PanOffset, _state.Zoom);
     }
 
@@ -89,25 +84,21 @@ public class PianoRollView
 
         bool isHoveringGrid = gridArea.Contains(input.MousePosition);
 
-        // Panning (Middle Mouse)
         if (input.WasMiddleMousePressedThisFrame && isHoveringGrid) _state.IsPanning = true;
         if (!input.IsMiddleMouseDown) _state.IsPanning = false;
         if (_state.IsPanning) _state.PanOffset += input.MousePosition - input.PreviousMousePosition;
 
-        // Zooming (Scroll Wheel)
         if (isHoveringGrid && input.ScrollDelta != 0)
         {
             _state.Zoom += input.ScrollDelta * 0.1f * _state.Zoom;
             _state.Zoom = Math.Clamp(_state.Zoom, 0.1f, 10f);
         }
 
-        // Left Mouse Button Down
         if (input.WasLeftMousePressedThisFrame && isHoveringGrid)
         {
             HandleLeftClick(input, gridArea);
         }
 
-        // Left Mouse Button Drag
         if (_state.IsBoxSelecting)
         {
             float x = Math.Min(_state.BoxSelectionStart.X, input.MousePosition.X);
@@ -117,7 +108,6 @@ public class PianoRollView
             _state.SelectionBox = new Rect(x, y, width, height);
         }
 
-        // Left Mouse Button Up
         if (!input.IsLeftMouseDown)
         {
             if (_state.IsBoxSelecting)
@@ -130,7 +120,6 @@ public class PianoRollView
             _dragStartStates.Clear();
         }
 
-        // Drag/Resize logic
         if (_currentTool == PianoRollTool.Select)
         {
             HandleDragAndResize(input, gridArea);
@@ -151,7 +140,6 @@ public class PianoRollView
             var noteWidth = note.DurationMs * pixelsPerMs;
             var noteRect = new Rect(notePos.X, notePos.Y, noteWidth, DawMetrics.NoteHeight);
 
-            // Manual AABB intersection check
             bool intersects = _state.SelectionBox.Left < noteRect.Right &&
                               _state.SelectionBox.Right > noteRect.Left &&
                               _state.SelectionBox.Top < noteRect.Bottom &&
@@ -176,13 +164,11 @@ public class PianoRollView
                 {
                     if (isShiftHeld)
                     {
-                        // Add or remove from selection with Shift
                         if (_state.SelectedNotes.Contains(hitNote)) _state.SelectedNotes.Remove(hitNote);
                         else _state.SelectedNotes.Add(hitNote);
                     }
                     else
                     {
-                        // If not already selected, clear selection and select only this one
                         if (!_state.SelectedNotes.Contains(hitNote))
                         {
                             _state.SelectedNotes.Clear();
@@ -196,7 +182,6 @@ public class PianoRollView
                     }
                     else
                     {
-                        // Prepare for multi-note drag
                         _state.NoteBeingDragged = hitNote;
                         var noteScreenPos = GridToScreen(hitNote.StartTimeMs, hitNote.Pitch, gridArea);
                         _state.DragStartOffset = input.MousePosition - noteScreenPos;
@@ -205,7 +190,6 @@ public class PianoRollView
                 }
                 else
                 {
-                    // Clicked on empty space
                     if (!isShiftHeld) _state.SelectedNotes.Clear();
                     _state.IsBoxSelecting = true;
                     _state.BoxSelectionStart = input.MousePosition;
@@ -232,9 +216,8 @@ public class PianoRollView
         if (_song is null) return;
 
         float msPerBeat = (float)(60000.0 / _song.Tempo);
-        float quantization = msPerBeat / 4; // 16th note snapping
+        float quantization = msPerBeat / 4;
 
-        // Multi-note drag
         if (_state.NoteBeingDragged is not null)
         {
             var targetNoteScreenPos = input.MousePosition - _state.DragStartOffset;
@@ -253,7 +236,6 @@ public class PianoRollView
             }
         }
 
-        // Single-note resize
         var singleSelected = _state.GetSingleSelectedNote();
         if (_state.IsResizingRight && singleSelected is not null)
         {
@@ -263,7 +245,6 @@ public class PianoRollView
             singleSelected.DurationMs = Math.Max((int)quantization, newDuration);
         }
 
-        // Multi-note deletion
         if (_state.SelectedNotes.Count > 0 && input.PressedKeys.Contains(Keys.Delete))
         {
             foreach (var note in _state.SelectedNotes) _activeTrack?.Events.Remove(note);

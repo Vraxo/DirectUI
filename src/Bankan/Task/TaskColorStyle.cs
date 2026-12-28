@@ -1,6 +1,5 @@
 ﻿namespace Bankan;
 
-// --- Settings Models ---
 
 public enum TaskColorStyle
 {

@@ -73,7 +73,7 @@ public class SidebarView
     private void DrawLibraryNavigation(UIContext context, float innerWidth)
     {
         var theme = CreateNavigationButtonTheme();
-        var text = _uiState.IsSidebarCollapsed ? "\uF02D" : "Your Library"; // fa-book
+        var text = _uiState.IsSidebarCollapsed ? "\uF02D" : "Your Library";
         var alignment = _uiState.IsSidebarCollapsed ? new Alignment(HAlignment.Center, VAlignment.Center) : new Alignment(HAlignment.Left, VAlignment.Center);
         var textMargin = _uiState.IsSidebarCollapsed ? Vector2.Zero : new Vector2(10, 0);
 
@@ -137,7 +137,7 @@ public class SidebarView
         var playlist = _settings.Playlists[index];
         bool isCollapsed = _uiState.IsSidebarCollapsed;
 
-        var icon = "\uF001"; // fa-music
+        var icon = "\uF001";
         var text = isCollapsed ? icon : playlist.Name;
         var alignment = isCollapsed ? new Alignment(HAlignment.Center, VAlignment.Center) : new Alignment(HAlignment.Left, VAlignment.Center);
         var textMargin = isCollapsed ? Vector2.Zero : new Vector2(10, 0);
@@ -155,7 +155,7 @@ public class SidebarView
         bool isCollapsed = _uiState.IsSidebarCollapsed;
         var buttonSize = new Vector2(32, 32);
         var buttonPosition = new Vector2((SidebarWidth - buttonSize.X) / 2, availableHeight - buttonSize.Y - 10);
-        var icon = isCollapsed ? "\uF054" : "\uF053"; // right chevron : left chevron
+        var icon = isCollapsed ? "\uF054" : "\uF053";
 
         var theme = new ButtonStylePack { FontName = "FontAwesomeSolid", FontSize = 14, Roundness = 1f };
         theme.Normal.FillColor = Colors.Transparent;

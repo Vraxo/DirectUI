@@ -95,38 +95,31 @@ public unsafe class SDL3Renderer : IRenderer
 
         if (strokeWidth <= 1.0f)
         {
-            // Draw 1-pixel thin line
             SDL.RenderLine(_rendererPtr, (int)p1.X, (int)p1.Y, (int)p2.X, (int)p2.Y);
         }
         else
         {
-            // For thicker lines, approximate with a filled rectangle.
-            // This is a basic approximation, primarily for axis-aligned or near-axis-aligned lines.
-            // For general diagonal lines with thickness, more complex geometry (like a rotated rectangle or two triangles)
-            // or a dedicated library (e.g., SDL_gfx or custom shader) would be required.
 
             float halfStroke = strokeWidth / 2f;
             float dx = p2.X - p1.X;
             float dy = p2.Y - p1.Y;
 
-            // If it's more horizontal
             if (Math.Abs(dx) >= Math.Abs(dy))
             {
                 SDL.FRect rectangle = new()
                 {
                     X = Math.Min(p1.X, p2.X),
-                    Y = (p1.Y + p2.Y) / 2f - halfStroke, // Center Y on the line's average Y
+                    Y = (p1.Y + p2.Y) / 2f - halfStroke,
                     W = Math.Abs(dx),
                     H = strokeWidth
                 };
                 SDL.RenderFillRect(_rendererPtr, rectangle);
             }
-            // If it's more vertical
             else
             {
                 SDL.FRect rectangle = new()
                 {
-                    X = (p1.X + p2.X) / 2f - halfStroke, // Center X on the line's average X
+                    X = (p1.X + p2.X) / 2f - halfStroke,
                     Y = Math.Min(p1.Y, p2.Y),
                     W = strokeWidth,
                     H = Math.Abs(dy)
@@ -138,7 +131,6 @@ public unsafe class SDL3Renderer : IRenderer
 
     public void DrawBox(Vortice.Mathematics.Rect rect, BoxStyle style)
     {
-        // Convert Vortice.Mathematics.Rect to SDL.FRect for drawing
         SDL.FRect outerRect = new()
         {
             X = rect.X,
@@ -147,15 +139,12 @@ public unsafe class SDL3Renderer : IRenderer
             H = rect.Height
         };
 
-        // 1. Draw the border background (entire rectangle with border color)
-        // If border color is transparent or all border lengths are zero, this step effectively does nothing visually.
         if (style.BorderColor.A > 0 && (style.BorderLengthTop > 0 || style.BorderLengthRight > 0 || style.BorderLengthBottom > 0 || style.BorderLengthLeft > 0))
         {
             SDL.SetRenderDrawColor(_rendererPtr, style.BorderColor.R, style.BorderColor.G, style.BorderColor.B, style.BorderColor.A);
             SDL.RenderFillRect(_rendererPtr, outerRect);
         }
 
-        // 2. Draw the inner fill rectangle (inset by border lengths)
         if (style.FillColor.A > 0)
         {
             float fillX = rect.X + style.BorderLengthLeft;
@@ -176,16 +165,12 @@ public unsafe class SDL3Renderer : IRenderer
                 SDL.SetRenderDrawColor(_rendererPtr, style.FillColor.R, style.FillColor.G, style.FillColor.B, style.FillColor.A);
                 SDL.RenderFillRect(_rendererPtr, fillRect);
             }
-            // Special case: If no border is defined (all lengths 0) and the fill itself is opaque,
-            // the above fillRect might be invalid (e.g. if original rect had 0 width/height)
-            // In such a scenario, we still want to draw the full outerRect with the fill color if it's visible.
             else if (style.BorderLengthTop == 0 && style.BorderLengthRight == 0 && style.BorderLengthBottom == 0 && style.BorderLengthLeft == 0 && (outerRect.W > 0 && outerRect.H > 0))
             {
                 SDL.SetRenderDrawColor(_rendererPtr, style.FillColor.R, style.FillColor.G, style.FillColor.B, style.FillColor.A);
                 SDL.RenderFillRect(_rendererPtr, outerRect);
             }
         }
-        // Roundness is not natively supported by SDL's basic renderer. It will be drawn as square corners.
     }
 
     public void DrawText(Vector2 origin, string text, ButtonStyle style, Alignment alignment, Vector2 maxSize, Drawing.Color color)
@@ -201,7 +186,6 @@ public unsafe class SDL3Renderer : IRenderer
             return;
         }
 
-        // Get the font
         float effectiveFontSize = style.FontSize * FONT_SCALE_FACTOR;
         nint fontPtr = textService.GetOrCreateFont(style.FontName, (int)Math.Round(effectiveFontSize), style.FontWeight);
 
@@ -236,7 +220,6 @@ public unsafe class SDL3Renderer : IRenderer
             _textTextureCache[cacheKey] = textTexture;
         }
 
-        // ✅ SDL3-compatible way to get texture dimensions
 
         if (!SDL.GetTextureSize(textTexture, out float texW, out float texH))
         {
@@ -247,7 +230,6 @@ public unsafe class SDL3Renderer : IRenderer
         Vector2 measuredSize = new(texW, texH);
         Vector2 textDrawPos = origin;
 
-        // Horizontal alignment
         if (maxSize.X > 0 && measuredSize.X < maxSize.X)
         {
             switch (alignment.Horizontal)
@@ -261,7 +243,6 @@ public unsafe class SDL3Renderer : IRenderer
             }
         }
 
-        // Vertical alignment
         if (maxSize.Y > 0)
         {
             switch (alignment.Vertical)
@@ -307,7 +288,6 @@ public unsafe class SDL3Renderer : IRenderer
         }
         else
         {
-            // Clear clip rect
             SDL.Rect rect = new()
             {
                 X = 0,
@@ -335,8 +315,6 @@ public unsafe class SDL3Renderer : IRenderer
 
     public void Flush()
     {
-        // SDL's 2D renderer typically renders commands immediately to an internal buffer.
-        // The SDL_RenderPresent call (handled by SDL3UIHost) does the actual flush to screen.
     }
 
     public void Cleanup()
@@ -349,7 +327,6 @@ public unsafe class SDL3Renderer : IRenderer
         }
 
         _textTextureCache.Clear();
-        // The renderer and window are managed and destroyed by ApplicationRunner.
     }
 
     public void DrawImage(byte[] imageData, string imageKey, Rect destination)

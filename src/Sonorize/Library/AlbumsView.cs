@@ -19,8 +19,6 @@ public class AlbumsView
 
     public void Draw(UIContext context, Vector2 position, Vector2 size, string? artistFilter, string? searchText)
     {
-        // This view is not part of the main navigation in the cloned design.
-        // Display a placeholder message.
         UI.Text("albums_placeholder", "Albums view not implemented in this version.", size,
             textAlignment: new Alignment(HAlignment.Center, VAlignment.Center));
     }

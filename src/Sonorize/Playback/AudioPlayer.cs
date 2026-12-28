@@ -31,9 +31,6 @@ public class AudioPlayer : IDisposable
             throw new Exception("Failed to initialize audio device.");
     }
 
-    /// <summary>
-    /// Loads an audio file (M4A, MP3, WAV, etc.) and starts playback.
-    /// </summary>
     public void Play(string filePath)
     {
         if (_isDisposed) throw new ObjectDisposedException(nameof(AudioPlayer));
@@ -69,9 +66,6 @@ public class AudioPlayer : IDisposable
         StopInternal();
     }
 
-    /// <summary>
-    /// Seeks to the specified position in seconds.
-    /// </summary>
     public void Seek(double seconds)
     {
         if (_isDisposed) throw new ObjectDisposedException(nameof(AudioPlayer));
@@ -82,18 +76,12 @@ public class AudioPlayer : IDisposable
         }
     }
 
-    /// <summary>
-    /// Gets the current playback position in seconds.
-    /// </summary>
     public double GetPosition()
     {
         if (_isDisposed) throw new ObjectDisposedException(nameof(AudioPlayer));
         return _stream != 0 ? Bass.ChannelBytes2Seconds(_stream, Bass.ChannelGetPosition(_stream)) : 0;
     }
 
-    /// <summary>
-    /// Gets the total length of the current stream in seconds.
-    /// </summary>
     public double GetLength()
     {
         if (_isDisposed) throw new ObjectDisposedException(nameof(AudioPlayer));

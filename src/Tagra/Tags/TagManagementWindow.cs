@@ -23,15 +23,12 @@ public static class TagManagementWindow
     public static void Draw(App app)
     {
         var host = app.Host;
-        var innerWidth = 380f; // Modal content width
+        var innerWidth = 380f;
 
-        // This action will hold our state-changing logic so it can be executed
-        // after the entire UI has been drawn for this frame.
         Action? deferredAction = null;
 
         UI.BeginVBoxContainer("tag_manage_vbox", new Vector2(10, 10), gap: 10f);
 
-        // If a delete is pending, show confirmation UI instead of the main UI
         if (app.TagIdToDelete.HasValue)
         {
             var tagToDelete = app.AllTags.FirstOrDefault(t => t.Id == app.TagIdToDelete.Value);
@@ -44,7 +41,6 @@ public static class TagManagementWindow
                 UI.BeginHBoxContainer("delete_confirm_buttons", UI.Context.Layout.GetCurrentPosition(), gap: 10f);
                 if (UI.Button("delete_yes", "Yes, Delete"))
                 {
-                    // Defer the database action
                     deferredAction = () => {
                         app.DbManager.DeleteTag(app.TagIdToDelete.Value);
                         app.TagIdToDelete = null;
@@ -53,28 +49,26 @@ public static class TagManagementWindow
                 }
                 if (UI.Button("delete_no", "Cancel"))
                 {
-                    app.TagIdToDelete = null; // This is safe to do immediately
+                    app.TagIdToDelete = null;
                 }
                 UI.EndHBoxContainer();
             }
             else
             {
-                app.TagIdToDelete = null; // Tag was not found, clear request
+                app.TagIdToDelete = null;
             }
         }
-        else // Show the main tag management UI
+        else
         {
             UI.Text("manage_tags_header", "Manage Tags");
             UI.Separator(innerWidth);
 
-            // --- New Tag Creation ---
             UI.BeginHBoxContainer("new_tag_hbox", UI.Context.Layout.GetCurrentPosition(), gap: 5f);
             UI.InputText("new_tag_input", ref app.NewTagName, new Vector2(innerWidth - 85, 28f), placeholderText: "New Tag Name");
             if (UI.Button("create_tag_btn", "Add Tag", new Vector2(80, 28)))
             {
                 if (!string.IsNullOrWhiteSpace(app.NewTagName))
                 {
-                    // Defer the database action
                     deferredAction = () => {
                         app.DbManager.AddTag(app.NewTagName);
                         app.NewTagName = "";
@@ -83,17 +77,12 @@ public static class TagManagementWindow
                 }
             }
             UI.EndHBoxContainer();
-            // --- End New Tag Creation ---
 
             UI.Separator(innerWidth);
 
-            // --- Tag List ---
             UI.BeginScrollableRegion("tags_manage_scroll", new Vector2(innerWidth, 250), out var scrollInnerWidth);
             foreach (var tag in app.AllTags)
             {
-                // *** THE FIX ***
-                // Create a local copy of the loop variable. The closure for the deferred action
-                // will capture this copy, not the loop variable itself.
                 var currentTag = tag;
 
                 UI.BeginVBoxContainer($"tag_vbox_wrapper_{currentTag.Id}", UI.Context.Layout.GetCurrentPosition(), gap: 2);
@@ -122,7 +111,7 @@ public static class TagManagementWindow
 
                 UI.Text($"tag_name_{currentTag.Id}", $"{currentTag.Name} ({currentTag.FileCount})", new Vector2(scrollInnerWidth - 160, 24));
 
-                if (UI.Button($"rename_tag_btn_{currentTag.Id}", "Rename", new Vector2(60, 24), disabled: true)) { /* TODO */ }
+                if (UI.Button($"rename_tag_btn_{currentTag.Id}", "Rename", new Vector2(60, 24), disabled: true)) {   }
 
                 if (UI.Button($"delete_tag_btn_{currentTag.Id}", "X", new Vector2(24, 24)))
                 {
@@ -143,7 +132,6 @@ public static class TagManagementWindow
 
                     if (newlySelectedColor is not null)
                     {
-                        // Schedule the state change, using the captured `currentTag` variable.
                         deferredAction = () => {
                             app.DbManager.UpdateTagColor(currentTag.Id, newlySelectedColor);
                             app.RefreshAllData();
@@ -165,7 +153,6 @@ public static class TagManagementWindow
 
         UI.EndVBoxContainer();
 
-        // Now that the entire UI for this frame has been processed, execute any pending action.
         deferredAction?.Invoke();
     }
 

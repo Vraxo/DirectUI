@@ -48,7 +48,6 @@ public class SilkNetRenderer : IRenderer
         float maxRadius = Math.Min(rect.Width, rect.Height) / 2f;
         float radius = Math.Clamp(style.Roundness * maxRadius, 0, maxRadius);
 
-        // Draw fill
         if (style.FillColor.A > 0)
         {
             using var fillPaint = new SKPaint
@@ -60,7 +59,6 @@ public class SilkNetRenderer : IRenderer
             _canvas.DrawRoundRect(skRect, radius, radius, fillPaint);
         }
 
-        // Draw border
         if (style.BorderColor.A > 0 && style.BorderLength > 0)
         {
             using var borderPaint = new SKPaint
@@ -70,7 +68,6 @@ public class SilkNetRenderer : IRenderer
                 Style = SKPaintStyle.Stroke,
                 StrokeWidth = style.BorderLength
             };
-            // Inset the rectangle slightly so the stroke is drawn on the edge, not half-in/half-out
             skRect.Inflate(-style.BorderLength / 2f, -style.BorderLength / 2f);
             _canvas.DrawRoundRect(skRect, radius, radius, borderPaint);
         }
@@ -86,7 +83,6 @@ public class SilkNetRenderer : IRenderer
         var totalSize = layout.Size;
         var textDrawPos = origin;
 
-        // --- Horizontal alignment ---
         if (maxSize.X > 0)
         {
             switch (alignment.Horizontal)
@@ -100,7 +96,6 @@ public class SilkNetRenderer : IRenderer
             }
         }
 
-        // Use the metrics of the first (primary) font for vertical alignment to ensure consistency.
         var primaryMetrics = layout.Runs.First().FontMetrics;
         var baselineY = origin.Y;
 
@@ -114,7 +109,7 @@ public class SilkNetRenderer : IRenderer
                 case VAlignment.Center:
                     float fontHeight = primaryMetrics.Descent - primaryMetrics.Ascent;
                     baselineY += (maxSize.Y - fontHeight) / 2f - primaryMetrics.Ascent;
-                    baselineY -= 1.5f; // Visual centering correction
+                    baselineY -= 1.5f;
                     break;
                 case VAlignment.Bottom:
                     baselineY += maxSize.Y - primaryMetrics.Descent;
@@ -157,17 +152,15 @@ public class SilkNetRenderer : IRenderer
             catch (Exception ex)
             {
                 Console.WriteLine($"Failed to decode image with key {imageKey}: {ex.Message}");
-                // Cache a null to prevent re-trying every frame
                 _bitmapCache[imageKey] = null!;
                 return;
             }
         }
 
-        if (bitmap is null) return; // Decoding failed previously or image is invalid
+        if (bitmap is null) return;
 
         var destRect = new SKRect(destination.Left, destination.Top, destination.Right, destination.Bottom);
 
-        // Use an SKPaint object with high-quality filtering to ensure the stretched image is blurry, not pixelated.
         using var paint = new SKPaint { FilterQuality = SKFilterQuality.High };
         _canvas.DrawBitmap(bitmap, destRect, paint);
     }
@@ -190,10 +183,8 @@ public class SilkNetRenderer : IRenderer
 
     public void Cleanup()
     {
-        // Canvas is managed by the host
         _canvas = null;
 
-        // Dispose cached bitmaps
         foreach (var bitmap in _bitmapCache.Values)
         {
             bitmap?.Dispose();

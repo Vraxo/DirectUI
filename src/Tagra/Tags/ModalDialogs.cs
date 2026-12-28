@@ -18,11 +18,11 @@ public static class ModalDialogs
 
         if (UI.Button("delete_yes", "Yes, Delete", new Vector2(120, 32)))
         {
-            host.ModalWindowService.CloseModalWindow(0); // 0 for 'Yes'
+            host.ModalWindowService.CloseModalWindow(0);
         }
         if (UI.Button("delete_no", "Cancel", new Vector2(100, 32)))
         {
-            host.ModalWindowService.CloseModalWindow(1); // 1 for 'Cancel'
+            host.ModalWindowService.CloseModalWindow(1);
         }
 
         UI.EndHBoxContainer();

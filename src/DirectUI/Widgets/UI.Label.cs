@@ -21,7 +21,7 @@ public static partial class UI
             ?? new(HAlignment.Left, VAlignment.Center);
 
         var measurementStyle = new ButtonStyle(finalStyle) { FontSize = finalStyle.FontSize * scale };
-        Vector2 measuredSize = Context.TextService.MeasureText(text, measurementStyle) / scale; // unscale to get logical size
+        Vector2 measuredSize = Context.TextService.MeasureText(text, measurementStyle) / scale;
 
         Vector2 finalLogicalSize;
         if (size.HasValue)
@@ -39,7 +39,6 @@ public static partial class UI
         Vector2 finalPhysicalSize = finalLogicalSize * scale;
         Vector2 drawPos = Context.Layout.ApplyLayout(Vector2.Zero);
 
-        // New: Automatically adjust vertical position for HBox alignment
         if (Context.Layout.IsInLayoutContainer() && Context.Layout.PeekContainer() is HBoxContainerState hbox)
         {
             if (hbox.VerticalAlignment != VAlignment.Top && hbox.FixedRowHeight.HasValue)
@@ -78,15 +77,10 @@ public static partial class UI
         Context.Layout.AdvanceLayout(finalLogicalSize);
     }
 
-    /// <summary>
-    /// Displays text that wraps automatically based on the specified width.
-    /// The layout height is determined by the content.
-    /// </summary>
     public static void WrappedText(string id, string text, Vector2 size, ButtonStyle? style = null, Alignment? textAlignment = null)
     {
         if (!IsContextValid())
         {
-            // Still advance layout if a fixed height was given
             if (size.Y > 0) Context.Layout.AdvanceLayout(size);
             return;
         }
@@ -103,13 +97,10 @@ public static partial class UI
         ButtonStyle finalStyle = style ?? new ButtonStyle();
         finalStyle.FontColor = GetStyleColor(StyleColor.Text, finalStyle.FontColor);
 
-        // Wrapped text should default to top alignment for natural reading flow
         Alignment finalAlignment = textAlignment ?? new(HAlignment.Left, VAlignment.Top);
 
         var renderStyle = new ButtonStyle(finalStyle) { FontSize = finalStyle.FontSize * scale };
 
-        // Get a text layout that is constrained by the available width.
-        // The height constraint is set to max to allow it to grow and wrap naturally.
         var textLayout = Context.TextService.GetTextLayout(text, renderStyle, new Vector2(logicalSize.X * scale, float.MaxValue), finalAlignment);
 
         if (textLayout is null)
@@ -118,11 +109,9 @@ public static partial class UI
             return;
         }
 
-        // The actual content size is determined by the layout's metrics.
         Vector2 actualPhysicalContentSize = textLayout.Size;
         Vector2 actualLogicalContentSize = actualPhysicalContentSize / scale;
 
-        // The final size for layout advancement is the constrained width and the actual measured height.
         Vector2 finalLogicalSize = new Vector2(logicalSize.X, actualLogicalContentSize.Y);
         Vector2 finalPhysicalSize = finalLogicalSize * scale;
 

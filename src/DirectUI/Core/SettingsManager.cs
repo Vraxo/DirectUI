@@ -2,9 +2,6 @@
 
 namespace DirectUI;
 
-/// <summary>
-/// Manages loading and saving of global DirectUI settings.
-/// </summary>
 internal static class SettingsManager
 {
     private static readonly string SettingsDirectory = Path.Combine(AppContext.BaseDirectory, "Data");
@@ -16,9 +13,6 @@ internal static class SettingsManager
         PropertyNameCaseInsensitive = true
     };
 
-    /// <summary>
-    /// Saves the provided settings object to the default settings file.
-    /// </summary>
     public static void SaveSettings(DirectUISettings settings)
     {
         try
@@ -33,15 +27,11 @@ internal static class SettingsManager
         }
     }
 
-    /// <summary>
-    /// Loads the settings object from the default settings file.
-    /// If the file doesn't exist or fails to load, returns a new instance with default values.
-    /// </summary>
     public static DirectUISettings LoadSettings()
     {
         if (!File.Exists(SettingsFilePath))
         {
-            return new DirectUISettings(); // Return default settings
+            return new DirectUISettings();
         }
 
         try
@@ -52,7 +42,7 @@ internal static class SettingsManager
         catch (Exception ex)
         {
             Console.WriteLine($"[DirectUI] Error loading settings from {SettingsFilePath}. Using defaults. Error: {ex.Message}");
-            return new DirectUISettings(); // Return default settings on error
+            return new DirectUISettings();
         }
     }
 }

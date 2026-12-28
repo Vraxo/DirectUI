@@ -13,7 +13,7 @@ public class BoxStyle
 
     public float BorderLength
     {
-        get => BorderLengthTop; // Return a representative value
+        get => BorderLengthTop;
         set
         {
             BorderLengthTop = value;

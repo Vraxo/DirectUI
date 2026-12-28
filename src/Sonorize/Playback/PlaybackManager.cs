@@ -41,7 +41,6 @@ public class PlaybackManager : IDisposable
     public void SetTracklist(IReadOnlyList<MusicFile> tracks)
     {
         _tracklist = tracks;
-        // If the current track is no longer in the list, stop playback.
         if (CurrentTrackIndex >= _tracklist.Count)
         {
             Stop();
@@ -65,7 +64,7 @@ public class PlaybackManager : IDisposable
     {
         if (CurrentTrackIndex == -1 && _tracklist.Any())
         {
-            Play(0); // Start from the first track if nothing is playing
+            Play(0);
         }
         else
         {
@@ -117,10 +116,6 @@ public class PlaybackManager : IDisposable
 
     public void Update()
     {
-        // A song is considered "finished" if its state was playing but is now stopped.
-        // The AudioPlayer doesn't emit an event, so we poll.
-        // The state check `CurrentTrackIndex != -1` ensures we don't trigger this logic
-        // for a player that was stopped manually.
         if (State == PlaybackState.Stopped && CurrentTrackIndex != -1)
         {
             HandleSongFinished();
@@ -136,7 +131,7 @@ public class PlaybackManager : IDisposable
                 break;
 
             case PlaybackEndAction.RepeatSong:
-                Play(CurrentTrackIndex); // Replay the same track
+                Play(CurrentTrackIndex);
                 break;
 
             case PlaybackEndAction.NextInQueue:
@@ -155,15 +150,15 @@ public class PlaybackManager : IDisposable
             do
             {
                 next = _random.Next(_tracklist.Count);
-            } while (next == CurrentTrackIndex); // Ensure it's a different track
+            } while (next == CurrentTrackIndex);
             return next;
         }
-        else // Sequential
+        else
         {
             int nextIndex = CurrentTrackIndex + 1;
             if (nextIndex >= _tracklist.Count)
             {
-                nextIndex = 0; // Wrap around
+                nextIndex = 0;
             }
             return nextIndex;
         }

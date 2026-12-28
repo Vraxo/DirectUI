@@ -1,7 +1,7 @@
 ﻿using DirectUI.Animation;
 using System.Numerics;
 using Vortice.Mathematics;
-using D2D = Vortice.Direct2D1; // Still used for AntialiasMode enum
+using D2D = Vortice.Direct2D1;
 
 namespace DirectUI;
 
@@ -19,7 +19,7 @@ public static partial class UI
         Button.ClickBehavior clickBehavior = DirectUI.Button.ClickBehavior.Left,
         Alignment? textAlignment = null,
         Vector2? textOffset = null,
-        Vector2? origin = null, // This parameter is now unused but kept for compatibility to avoid breaking changes elsewhere. It will be removed in the future.
+        Vector2? origin = null,
         object? userData = null,
         bool isActive = false,
         int layer = 1,
@@ -34,11 +34,10 @@ public static partial class UI
 
         Vector2 logicalSize = size == default ? new Vector2(84, 28) : size;
 
-        // Auto-width calculation must happen before culling.
         if (autoWidth)
         {
             var styleForMeasuring = new ButtonStyle(finalTheme.Normal) { FontSize = finalTheme.Normal.FontSize * scale };
-            Vector2 measuredSize = Context.TextService.MeasureText(text, styleForMeasuring) / scale; // Unscale to logical
+            Vector2 measuredSize = Context.TextService.MeasureText(text, styleForMeasuring) / scale;
             Vector2 margin = textMargin ?? new Vector2(10, 5);
             logicalSize.X = measuredSize.X + margin.X * 2;
         }
@@ -47,7 +46,6 @@ public static partial class UI
         Vector2 drawPos = Context.Layout.ApplyLayout(origin ?? Vector2.Zero);
 
 
-        // New: Automatically adjust vertical position for HBox alignment
         if (Context.Layout.IsInLayoutContainer() && Context.Layout.PeekContainer() is HBoxContainerState hbox)
         {
             if (hbox.VerticalAlignment != VAlignment.Top && hbox.FixedRowHeight.HasValue)
@@ -88,7 +86,6 @@ public static partial class UI
             }
         }
 
-        // Prioritize textOffset for backwards compatibility, but use textMargin if it's not provided.
         Vector2 finalMargin = textOffset ?? textMargin ?? Vector2.Zero;
 
         ClickResult clickResult = DrawButtonPrimitive(
@@ -100,7 +97,7 @@ public static partial class UI
             textAlignment ?? new Alignment(HAlignment.Center, VAlignment.Center),
             clickMode,
             clickBehavior,
-            finalMargin * scale, // Pass the final margin, scaled to physical units
+            finalMargin * scale,
             out _,
             out _,
             isActive: isActive,

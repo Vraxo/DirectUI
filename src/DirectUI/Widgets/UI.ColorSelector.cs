@@ -22,19 +22,16 @@ public static partial class UI
         newSelectedColor = null;
         bool selectionChanged = false;
 
-        // This theme is created once per call and configured to use the Button's `isActive` state.
         var swatchTheme = new ButtonStylePack
         {
             Roundness = 0.5f,
             BorderLength = 3f,
         };
-        // The 'Active' state (when isActive is true) has a white border.
         swatchTheme.Active.BorderColor = Colors.White;
-        swatchTheme.ActiveHover.BorderColor = Colors.White; // Keep border on active hover
+        swatchTheme.ActiveHover.BorderColor = Colors.White;
 
-        // The 'Normal' state has a transparent border.
         swatchTheme.Normal.BorderColor = Colors.Transparent;
-        swatchTheme.Hover.BorderColor = Colors.Transparent; // No border change on hover
+        swatchTheme.Hover.BorderColor = Colors.Transparent;
 
         BeginHBoxContainer(id + "_hbox", Context.Layout.GetCurrentPosition(), gap);
 
@@ -42,15 +39,12 @@ public static partial class UI
         {
             bool isSelected = colorHex == selectedColorHex;
 
-            // Since the fill color is different for each button, we must modify the theme
-            // inside the loop before passing it to the Button call.
             var fillColor = ParseColorHex(colorHex);
             swatchTheme.Normal.FillColor = fillColor;
             swatchTheme.Hover.FillColor = fillColor;
             swatchTheme.Active.FillColor = fillColor;
             swatchTheme.ActiveHover.FillColor = fillColor;
 
-            // Use the `isActive` parameter to control the selection state visually.
             if (Button(id + "_swatch_" + colorHex, "", size: swatchSize, theme: swatchTheme, isActive: isSelected))
             {
                 if (!isSelected)
@@ -79,11 +73,9 @@ public static partial class UI
             }
             catch
             {
-                // Fallback on parsing error
                 return DefaultTheme.Accent;
             }
         }
-        // Fallback if format is wrong
         return DefaultTheme.Accent;
     }
 }

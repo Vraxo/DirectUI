@@ -23,11 +23,8 @@ public class SettingsWindow
         float padding = 10;
         var scrollAreaSize = new Vector2(context.Renderer.RenderTargetSize.X, context.Renderer.RenderTargetSize.Y);
 
-        // The entire modal content is now inside one scrollable region.
-        // We pass padding and the gap between elements directly to it.
         UI.BeginScrollableRegion("settingsScroll", scrollAreaSize, gap: 15, padding: new Vector2(padding, padding));
         {
-            // --- Appearance Section ---
             UI.Text("appearanceHeader", "Appearance", style: new ButtonStyle { FontSize = 16 });
 
             bool zebraStriping = _settings.EnableZebraStriping;
@@ -51,13 +48,11 @@ public class SettingsWindow
                 _settings.TrackListOverflow = (TextOverflowMode)overflowIndex;
             }
 
-            // --- Library Section ---
             UI.Separator();
             UI.Text("dirsHeader", "Music Library Directories", style: new ButtonStyle { FontSize = 16 });
             DrawDirectoriesList();
             DrawActionButtons();
 
-            // --- OK/Cancel Buttons ---
             UI.Separator();
             DrawOkCancelButtons();
         }
@@ -121,11 +116,8 @@ public class SettingsWindow
             float okButtonWidth = 80;
             float cancelButtonWidth = 80;
 
-            // Total width consumed by the visible buttons and the gaps that will be placed BETWEEN them.
-            // With the new logic, 3 elements ([Spacer], [Cancel], [OK]) will have 2 gaps between them.
             float buttonsAndGapsWidth = cancelButtonWidth + buttonGap + okButtonWidth;
 
-            // The spacer's width is simply the remaining space. The container's corrected logic will handle the gaps.
             float spacerWidth = width - buttonsAndGapsWidth;
 
             if (spacerWidth > 0)
@@ -135,12 +127,12 @@ public class SettingsWindow
 
             if (UI.Button("cancelSettings", "Cancel", new Vector2(cancelButtonWidth, 24)))
             {
-                _host.ModalWindowService.CloseModalWindow(1); // 1 indicates cancel
+                _host.ModalWindowService.CloseModalWindow(1);
             }
             if (UI.Button("okSettings", "OK", new Vector2(okButtonWidth, 24)))
             {
                 _onSave();
-                _host.ModalWindowService.CloseModalWindow(0); // 0 indicates success
+                _host.ModalWindowService.CloseModalWindow(0);
             }
         }
         UI.EndHBoxContainer();

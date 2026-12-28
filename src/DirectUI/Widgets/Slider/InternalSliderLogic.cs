@@ -6,8 +6,7 @@ namespace DirectUI;
 
 internal abstract class InternalSliderLogic
 {
-    // --- Configuration (set per-frame, in PHYSICAL units) ---
-    public Vector2 Position { get; set; } // Top-left corner of the widget's layout space.
+    public Vector2 Position { get; set; }
     public Vector2 Size { get; set; }
     public Vector2 Origin { get; set; }
     public float MinValue { get; set; }
@@ -19,23 +18,20 @@ internal abstract class InternalSliderLogic
     public bool Disabled { get; set; }
     public object? UserData { get; set; }
 
-    // --- Internal State (in PHYSICAL units) ---
     protected bool isGrabberPressed = false;
     protected bool isGrabberHovered = false;
     protected bool isTrackHovered = false;
     protected bool isFocused = false;
-    protected Vector2 trackPosition;      // Physical top-left of the track.
-    protected float trackMinBound;          // Physical start of the track.
-    protected float trackMaxBound;          // Physical end of the track.
+    protected Vector2 trackPosition;
+    protected float trackMinBound;
+    protected float trackMaxBound;
     protected bool pendingTrackClickValueJump = false;
     protected float trackClickPosition = 0f;
     protected int GlobalIntId { get; private set; } = 0;
 
 
-    // --- Calculated Properties ---
     public Rect GlobalBounds => new(Position.X - Origin.X, Position.Y - Origin.Y, Size.X, Size.Y);
 
-    // --- Abstract Methods ---
     protected abstract void CalculateTrackBounds();
     protected abstract float HandleInput(InputState input, float currentValue);
     protected abstract float ConvertPositionToValue(float position);
@@ -43,7 +39,6 @@ internal abstract class InternalSliderLogic
     protected abstract void DrawForeground(IRenderer renderer, float currentValue);
 
 
-    // --- Common Logic ---
     internal float UpdateAndDraw(int id, float currentValue)
     {
         var context = UI.Context;
@@ -104,7 +99,6 @@ internal abstract class InternalSliderLogic
         return newValue;
     }
 
-    // --- Helper Methods ---
     protected float ApplyStep(float value)
     {
         float clampedValue = Math.Clamp(value, MinValue, MaxValue);
@@ -134,17 +128,14 @@ internal abstract class InternalSliderLogic
     }
 
 
-    // --- Drawing Methods ---
     protected void DrawBackground(IRenderer renderer)
     {
-        // Explicitly pass X, Y, Width, Height components to Rect constructor
         renderer.DrawBox(new Rect(trackPosition.X, trackPosition.Y, Size.X, Size.Y), Theme.Background);
     }
 
     protected void DrawGrabber(IRenderer renderer, float currentValue)
     {
         Vector2 grabberPos = CalculateGrabberPosition(currentValue);
-        // Explicitly pass X, Y, Width, Height components to Rect constructor
         renderer.DrawBox(new Rect(grabberPos.X, grabberPos.Y, GrabberSize.X, GrabberSize.Y), GrabberTheme.Current);
     }
 }

@@ -1,20 +1,10 @@
-﻿// NativeMethods.cs
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 
-// No changes needed here if it was correct from the previous step.
-// Ensure these constants are defined:
-// WM_NCCREATE, WM_CREATE, WM_NCDESTROY, WM_PAINT, WM_DESTROY, WM_SIZE,
-// WM_CLOSE, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_QUIT
-// GWLP_USERDATA, VK_ESCAPE, etc.
-// And the structs: WNDCLASSEX, MSG, POINT, RECT, CREATESTRUCT
-// And the functions: RegisterClassEx, CreateWindowEx, GetMessage, etc.
-// And the delegates: WndProc
 
 namespace DirectUI.Backends.Direct2D;
 
 public static class NativeMethods
 {
-    // --- Constants ---
     public const uint CS_HREDRAW = 0x0002;
     public const uint CS_VREDRAW = 0x0001;
     public const uint CS_OWNDC = 0x0020;
@@ -40,14 +30,14 @@ public static class NativeMethods
     public const int WM_KEYUP = 0x0101;
     public const int WM_SYSKEYUP = 0x0105;
     public const int WM_LBUTTONDOWN = 0x0201;
-    public const int WM_LBUTTONUP = 0x0202; // Ensure this exists
+    public const int WM_LBUTTONUP = 0x0202;
     public const int WM_RBUTTONDOWN = 0x0204;
     public const int WM_RBUTTONUP = 0x0205;
     public const int WM_MBUTTONDOWN = 0x0207;
     public const int WM_MBUTTONUP = 0x0208;
     public const int WM_XBUTTONDOWN = 0x020B;
     public const int WM_XBUTTONUP = 0x020C;
-    public const int WM_MOUSEMOVE = 0x0200; // Ensure this exists
+    public const int WM_MOUSEMOVE = 0x0200;
     public const int WM_MOUSEWHEEL = 0x020A;
     public const int WM_QUIT = 0x0012;
     public const int WM_CHAR = 0x0102;
@@ -59,13 +49,12 @@ public static class NativeMethods
 
     public const uint PM_REMOVE = 0x0001;
 
-    // --- Structures ---
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
     public struct WNDCLASSEX
-    { /* ... as before ... */
+    {  
         public int cbSize;
         public uint style;
-        public WndProc lpfnWndProc; // Use delegate type directly
+        public WndProc lpfnWndProc;
         public int cbClsExtra;
         public int cbWndExtra;
         public IntPtr hInstance;
@@ -78,7 +67,7 @@ public static class NativeMethods
     }
     [StructLayout(LayoutKind.Sequential)]
     public struct MSG
-    { /* ... as before ... */
+    {  
         public IntPtr hwnd;
         public uint message;
         public IntPtr wParam;
@@ -88,13 +77,13 @@ public static class NativeMethods
     }
     [StructLayout(LayoutKind.Sequential)]
     public struct POINT
-    { /* ... as before ... */
+    {  
         public int X;
         public int Y;
     }
     [StructLayout(LayoutKind.Sequential)]
     public struct RECT
-    { /* ... as before ... */
+    {  
         public int left;
         public int top;
         public int right;
@@ -102,27 +91,25 @@ public static class NativeMethods
     }
     [StructLayout(LayoutKind.Sequential)]
     public struct CREATESTRUCT
-    { /* ... as before ... */
+    {  
         public IntPtr lpCreateParams;
         public IntPtr hInstance;
         public IntPtr hMenu;
         public IntPtr hwndParent;
-        public int cy; // Height
-        public int cx; // Width
-        public int y;  // Top
-        public int x;  // Left
+        public int cy;
+        public int cx;
+        public int y;
+        public int x;
         public int style;
-        [MarshalAs(UnmanagedType.LPWStr)] // Assuming Unicode
+        [MarshalAs(UnmanagedType.LPWStr)]
         public string lpszName;
-        [MarshalAs(UnmanagedType.LPWStr)] // Assuming Unicode
+        [MarshalAs(UnmanagedType.LPWStr)]
         public string lpszClass;
         public int dwExStyle;
     }
 
-    // --- Delegates ---
     public delegate IntPtr WndProc(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
 
-    // --- Functions ---
     [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Auto)]
     public static extern ushort RegisterClassEx([In] ref WNDCLASSEX lpwcx);
     [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Auto)]
@@ -147,8 +134,8 @@ public static class NativeMethods
     [DllImport("user32.dll")]
     public static extern IntPtr DispatchMessage([In] ref MSG lpmsg);
     [DllImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)] // Add return type annotation
-    public static extern bool PostMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam); // Added
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool PostMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
     [DllImport("user32.dll")]
     public static extern bool GetClientRect(IntPtr hWnd, out RECT lpRect);
     [DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
@@ -192,7 +179,6 @@ public static class NativeMethods
         else return GetWindowLong32(hWnd, nIndex);
     }
 
-    // --- Helpers ---
     public static short LoWord(IntPtr val) => unchecked((short)(long)val);
     public static short HiWord(IntPtr val) => unchecked((short)((long)val >> 16));
 }

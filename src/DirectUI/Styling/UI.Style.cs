@@ -6,10 +6,6 @@ public enum StyleVar
 {
     FrameRounding,
     FrameBorderSize,
-    // Future additions could include:
-    // ItemSpacing,
-    // FramePadding,
-    // ButtonTextAlign,
 }
 
 public enum StyleColor
@@ -29,7 +25,6 @@ public enum StyleColor
 
 public static partial class UI
 {
-    // --- Style Stack API ---
 
     public static void PushStyleVar(StyleVar styleVar, float value)
     {
@@ -68,7 +63,6 @@ public static partial class UI
         }
     }
 
-    // --- Style Accessors (for internal widget use) ---
 
     internal static T GetStyleVar<T>(StyleVar styleVar, T defaultValue)
     {

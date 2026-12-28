@@ -1,5 +1,4 @@
-﻿// DirectUI/Backends/Raylib/RaylibTextLayout.cs
-using DirectUI.Core;
+﻿using DirectUI.Core;
 using SkiaSharp;
 using SkiaSharp.HarfBuzz;
 using System.Globalization;
@@ -64,17 +63,9 @@ internal class SilkNetTextLayout : ITextLayout
                     currentRunText.Clear();
                 }
 
-                // --- THE FIX ---
-                // 1. First, specifically request a font that supports the character as an EMOJI.
-                //    The 'und-Zsye' tag is the robust way to request an emoji font fallback.
                 var emojiFallback = fontManager.MatchCharacter(null, SKFontStyle.Normal, new[] { "und-Zsye" }, firstRune.Value);
 
-                // 2. ONLY use the explicit emoji fallback if found. We deliberately avoid the generic
-                //    SKFontManager.MatchCharacter(rune) fallback, which is often configured on Windows
-                //    to select a CJK font (like SimSun) as the default for any missing Unicode char,
-                //    resulting in an incorrect Chinese character glyph for the emoji.
                 currentTypeface = emojiFallback ?? primaryTypeface;
-                // --- END FIX ---
 
                 currentRunText.Append(grapheme);
             }
@@ -113,7 +104,7 @@ internal class SilkNetTextLayout : ITextLayout
             {
                 int positionInRun = textPosition - charCount;
                 string sub = run.Text[..positionInRun];
-                using var font = new SKFont(run.Typeface, run.FontMetrics.XHeight * 2); // Size doesn't matter much for this
+                using var font = new SKFont(run.Typeface, run.FontMetrics.XHeight * 2);
                 using var paint = new SKPaint(font);
                 using var shaper = new SKShaper(run.Typeface);
 

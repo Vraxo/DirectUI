@@ -1,5 +1,4 @@
-﻿// Win32Window.cs
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Runtime.InteropServices;
 
 namespace DirectUI.Backends.Direct2D;
@@ -127,7 +126,7 @@ public abstract class Win32Window : IDisposable
             }
         }
 
-        _gcHandle = GCHandle.Alloc(this, GCHandleType.Normal); // Explicitly specify Normal type
+        _gcHandle = GCHandle.Alloc(this, GCHandleType.Normal);
 
         uint windowStyle = style ?? (NativeMethods.WS_OVERLAPPEDWINDOW | NativeMethods.WS_VISIBLE);
 
@@ -259,7 +258,7 @@ public abstract class Win32Window : IDisposable
     private IntPtr Handle_WmMouseWheel(IntPtr hWnd, IntPtr wParam, IntPtr lParam)
     {
         short wheelDelta = NativeMethods.HiWord(wParam);
-        OnMouseWheel((float)wheelDelta / 120.0f); // Normalize delta
+        OnMouseWheel((float)wheelDelta / 120.0f);
         return IntPtr.Zero;
     }
 
@@ -335,10 +334,6 @@ public abstract class Win32Window : IDisposable
             return;
         }
 
-        // Post a close message instead of destroying directly.
-        // This is a safer pattern, allowing the window to process the close request
-        // through its own message loop, preventing re-entrancy issues if called
-        // from within a message handler (like a button click during WM_PAINT).
         NativeMethods.PostMessage(_hwnd, NativeMethods.WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
     }
 
@@ -459,10 +454,6 @@ public abstract class Win32Window : IDisposable
         }
         else
         {
-            // If _hwnd is already zero, it means DestroyWindow was likely called via WM_DESTROY/WM_NCDESTROY.
-            // In that case, the GCHandle should have already been freed by Handle_WmNcDestroy.
-            // Only free it here if it's still allocated and _hwnd is zero, indicating a Dispose() call
-            // that didn't go through the full Win32 message loop shutdown for some reason.
             if (_gcHandle.IsAllocated)
             {
                 Console.WriteLine("Freeing dangling GCHandle during Dispose (unexpected, but cleaning up).");

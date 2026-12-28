@@ -1,5 +1,4 @@
-﻿// Core/UI.Containers.cs
-using System.Numerics;
+﻿using System.Numerics;
 using Vortice.Mathematics;
 using D2D = Vortice.Direct2D1;
 
@@ -23,7 +22,7 @@ public static partial class UI
     {
         if (!IsContextValid()) return;
         var intId = id.GetHashCode();
-        var state = State; // Define local state variable
+        var state = State;
 
         Vector2 finalPadding = (padding == default) ? new Vector2(5, 5) : padding;
 
@@ -75,7 +74,7 @@ public static partial class UI
         if (contentClipRect.Width > 0 && contentClipRect.Height > 0)
         {
             renderer.PushClipRect(contentClipRect, D2D.AntialiasMode.Aliased);
-            Context.Layout.PushClipRect(contentClipRect); // For culling
+            Context.Layout.PushClipRect(contentClipRect);
             clipPushed = true;
         }
 
@@ -98,7 +97,7 @@ public static partial class UI
         { Console.WriteLine("Error: EndResizableHPanel called without a matching BeginResizableHPanel."); return; }
         if (state.ClipRectWasPushed)
         {
-            Context.Layout.PopClipRect(); // For culling
+            Context.Layout.PopClipRect();
             Context.Renderer.PopClipRect();
         }
         Context.Layout.PopContainer();

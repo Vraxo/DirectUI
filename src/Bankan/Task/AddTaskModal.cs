@@ -37,7 +37,6 @@ public class AddTaskModal
         TaskText = tempText;
 
         string tempColor = SelectedColorHex;
-        // Replaced local implementation with a call to the new built-in DirectUI widget.
         UI.ColorSelector("add_task_color_selector", ref tempColor, _availableTaskColors, new Vector2(30, 30));
         SelectedColorHex = tempColor;
 

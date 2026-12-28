@@ -1,7 +1,7 @@
 ﻿using DirectUI.Core;
 using SkiaSharp;
 using System.Numerics;
-using Vortice.DirectWrite; // For FontWeight, etc.
+using Vortice.DirectWrite;
 
 namespace DirectUI.Backends.SkiaSharp;
 
@@ -24,7 +24,6 @@ public class SilkNetTextService : ITextService
         }
     }
 
-    // Key for size-INDEPENDENT SKTypeface objects
     internal readonly struct TypefaceKey : IEquatable<TypefaceKey>
     {
         private readonly string FontName;
@@ -43,7 +42,6 @@ public class SilkNetTextService : ITextService
         public override int GetHashCode() => HashCode.Combine(FontName, FontWeight, FontStyle);
     }
 
-    // Key for size-DEPENDENT measurements
     private readonly struct MeasurementKey : IEquatable<MeasurementKey>
     {
         private readonly string FontName;
@@ -67,7 +65,7 @@ public class SilkNetTextService : ITextService
     private readonly struct TextLayoutCacheKey : IEquatable<TextLayoutCacheKey>
     {
         private readonly string Text;
-        private readonly MeasurementKey FontKey; // Use the more detailed key
+        private readonly MeasurementKey FontKey;
         public TextLayoutCacheKey(string text, ButtonStyle style)
         {
             Text = text;
@@ -86,12 +84,11 @@ public class SilkNetTextService : ITextService
             return typeface;
         }
 
-        // Check registered fonts first
         if (_registeredFonts.TryGetValue(style.FontName, out var filePath))
         {
             typeface = SKTypeface.FromFile(filePath);
         }
-        else // Fallback to system fonts
+        else
         {
             SKFontStyleWeight weight = (SKFontStyleWeight)style.FontWeight;
             SKFontStyleSlant slant = style.FontStyle == FontStyle.Italic ? SKFontStyleSlant.Italic : SKFontStyleSlant.Upright;
@@ -113,7 +110,6 @@ public class SilkNetTextService : ITextService
             return cachedSize;
         }
 
-        // Use the full layout logic for accurate measurement with fallbacks
         var layout = GetTextLayout(text, style, new Vector2(float.MaxValue, float.MaxValue), new Alignment());
         var measuredSize = layout.Size;
 
@@ -123,8 +119,6 @@ public class SilkNetTextService : ITextService
 
     public ITextLayout GetTextLayout(string text, ButtonStyle style, Vector2 maxSize, Alignment alignment)
     {
-        // Note: For simplicity, this implementation doesn't use maxSize/alignment in the layout
-        // creation itself, as breaking into runs makes wrapping complex. The renderer applies alignment.
         var key = new TextLayoutCacheKey(text, style);
         if (_textLayoutCache.TryGetValue(key, out var layout))
         {
