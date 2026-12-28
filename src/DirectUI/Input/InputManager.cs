@@ -3,6 +3,9 @@ using SDL3;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using static SDL3.SDL;
+using DirectUI.Backends.Raylib;
+using DirectUI.Backends.SDL3;
+using DirectUI.Backends.Veldrid;
 
 namespace DirectUI.Input;
 
