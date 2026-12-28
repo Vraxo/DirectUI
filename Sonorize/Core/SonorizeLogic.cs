@@ -4,9 +4,11 @@ using DirectUI;
 using DirectUI.Backends.SkiaSharp;
 using DirectUI.Core;
 using DirectUI.Drawing;
-using Sonorize.Audio;
+using Sonorize.Library;
+using Sonorize.Playback;
+using Sonorize.Playlists;
 
-namespace Sonorize;
+namespace Sonorize.Core;
 
 public class SonorizeLogic : IAppLogic
 {
