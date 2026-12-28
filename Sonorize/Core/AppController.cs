@@ -1,10 +1,11 @@
 ﻿using DirectUI;
 using DirectUI.Core;
-using Sonorize.Services;
 using System.Linq;
 using System.Numerics;
+using Sonorize.Library;
+using Sonorize.Playlists;
 
-namespace Sonorize;
+namespace Sonorize.Core;
 
 public class AppController
 {

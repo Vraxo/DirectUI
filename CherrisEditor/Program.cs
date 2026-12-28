@@ -2,6 +2,7 @@
 using System;
 using DirectUI;
 using DirectUI.Core;
+using CherrisEditor.Core;
 
 namespace CherrisEditor
 {
