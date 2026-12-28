@@ -17,17 +17,14 @@ public static partial class UI
         var state = State.GetOrCreateElement<ScrollAreaState>(intId);
         var scale = Context.UIScale;
 
-        // --- Step 1: Initialize per-frame state (all units are logical) ---
         state.Id = intId;
         state.Position = Context.Layout.GetCurrentPosition();
         state.VisibleSize = size;
-        state.CalculatedContentSize = Vector2.Zero; // Reset for this frame's measurement.
+        state.CalculatedContentSize = Vector2.Zero;
 
         var viewRect = new Rect(state.Position.X * scale, state.Position.Y * scale, size.X * scale, size.Y * scale);
         state.IsHovered = viewRect.Contains(Context.InputState.MousePosition);
 
-        // --- Step 2: Predict scrollbar visibility and calculate available space ---
-        // This uses ContentSize from the PREVIOUS frame to avoid layout jitter.
         const float scrollbarThickness = 12f;
         bool vScrollWillBeVisible = state.ContentSize.Y > state.VisibleSize.Y;
         bool hScrollWillBeVisible = state.ContentSize.X > state.VisibleSize.X;
@@ -35,12 +32,10 @@ public static partial class UI
         float availableWidth = state.VisibleSize.X - (vScrollWillBeVisible ? scrollbarThickness : 0);
         float availableHeight = state.VisibleSize.Y - (hScrollWillBeVisible ? scrollbarThickness : 0);
 
-        // --- Step 3: Handle scroll input and clamp offset ---
-        // This also uses ContentSize from the PREVIOUS frame for clamping. Offset is LOGICAL.
         if (state.IsHovered)
         {
             var offset = state.CurrentScrollOffset;
-            offset.Y -= Context.InputState.ScrollDelta * 40; // Apply vertical scroll wheel
+            offset.Y -= Context.InputState.ScrollDelta * 40;
             state.CurrentScrollOffset = offset;
         }
 
@@ -51,13 +46,12 @@ public static partial class UI
         clampedOffset.Y = Math.Clamp(clampedOffset.Y, 0, maxScrollY);
         state.CurrentScrollOffset = clampedOffset;
 
-        // --- Step 4: Calculate content start position (with centering) ---
         float startX = state.Position.X;
-        if (state.ContentSize.X < availableWidth) // Center horizontally if content is smaller
+        if (state.ContentSize.X < availableWidth)
         {
             startX += (availableWidth - state.ContentSize.X) / 2f;
         }
-        else // Otherwise, apply scroll offset
+        else
         {
             startX -= state.CurrentScrollOffset.X;
         }
@@ -65,7 +59,6 @@ public static partial class UI
 
         state.SetContentStartPosition(new Vector2(startX, startY));
 
-        // --- Step 5: Push clipping and container state ---
         var contentClipRect = new Rect(state.Position.X * scale, state.Position.Y * scale, availableWidth * scale, availableHeight * scale);
         Context.Layout.PushClipRect(contentClipRect);
         Context.Renderer.PushClipRect(contentClipRect, D2D.AntialiasMode.Aliased);
@@ -82,13 +75,10 @@ public static partial class UI
 
         var scale = Context.UIScale;
 
-        // --- Step 6: Pop container and clips ---
         Context.Layout.PopContainer();
         Context.Renderer.PopClipRect();
         Context.Layout.PopClipRect();
 
-        // --- Step 7: Draw scrollbars based on THIS frame's content size ---
-        // The child container has called Advance(), so state.CalculatedContentSize is now populated.
         var currentContentSize = state.CalculatedContentSize;
         const float scrollbarThickness = 12f;
 
@@ -136,13 +126,10 @@ public static partial class UI
             finalLogicalOffset.X = 0;
         }
 
-        // Update state with the final offset from scrollbar interactions for next frame.
         state.CurrentScrollOffset = finalLogicalOffset;
 
-        // --- Step 8: Store this frame's content size for next frame's prediction ---
         state.ContentSize = currentContentSize;
 
-        // --- Step 9: Advance parent layout ---
         Context.Layout.AdvanceLayout(state.VisibleSize);
     }
 }

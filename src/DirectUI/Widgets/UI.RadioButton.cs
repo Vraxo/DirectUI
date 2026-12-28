@@ -20,12 +20,10 @@ public static partial class UI
 
         bool valueChanged = false;
 
-        // The HBox should start at the current layout position, so its relative position is Zero.
         BeginHBoxContainer(id + "_hbox", Vector2.Zero, gap);
 
         for (int i = 0; i < labels.Length; i++)
         {
-            // Use isActive parameter of the Button to control visual state.
             if (Button(
                     id: id + "_btn_" + i,
                     text: labels[i],

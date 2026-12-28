@@ -32,7 +32,6 @@ public sealed class ButtonStylePack
         Focused.BorderColor = DefaultTheme.FocusBorder;
         Focused.BorderLength = 1;
 
-        // Styles for 'Active' state, taken from the old TabStylePack
         var panelBg = new Color4(37 / 255f, 37 / 255f, 38 / 255f, 1.0f);
         Active.FillColor = panelBg;
         Active.BorderColor = DefaultTheme.HoverBorder;
@@ -56,8 +55,8 @@ public sealed class ButtonStylePack
         Focused = new ButtonStyle(other.Focused);
         Active = new ButtonStyle(other.Active);
         ActiveHover = new ButtonStyle(other.ActiveHover);
-        Animation = other.Animation; // Copy animation info
-        Current = Normal; // Reset current to normal
+        Animation = other.Animation;
+        Current = Normal;
     }
 
 

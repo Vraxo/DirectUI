@@ -1,5 +1,4 @@
-﻿// DirectUI/Source/Animation/Easing.cs
-namespace DirectUI.Animation;
+﻿namespace DirectUI.Animation;
 
 public static class Easing
 {
@@ -22,6 +21,6 @@ public static class Easing
         {
             return func;
         }
-        return Linear; // Default to Linear if not found or name is null
+        return Linear;
     }
 }

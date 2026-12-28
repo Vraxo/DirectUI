@@ -63,11 +63,10 @@ public class RightPanel
             UI.Separator(scrollInnerWidth);
             UI.Text("available_tags_label", "Available Tags to Add:");
 
-            // Define the custom style for tag buttons
             var tagButtonStyle = new ButtonStylePack { Roundness = 0.2f, BorderLength = 0f };
             tagButtonStyle.Normal.FillColor = Colors.Transparent;
             tagButtonStyle.Normal.BorderColor = Colors.Transparent;
-            tagButtonStyle.Hover.FillColor = new Color(255, 255, 255, 20); // Subtle hover
+            tagButtonStyle.Hover.FillColor = new Color(255, 255, 255, 20);
             tagButtonStyle.Hover.BorderColor = Colors.Transparent;
             tagButtonStyle.Pressed.FontColor = Colors.White;
 

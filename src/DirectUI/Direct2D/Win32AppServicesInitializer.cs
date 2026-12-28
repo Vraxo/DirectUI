@@ -19,8 +19,6 @@ public static class Win32AppServicesInitializer
             throw new InvalidOperationException("CRITICAL: GraphicsDevice did not provide a valid DWriteFactory for TextService initialization.");
         }
 
-        // Pass the entire graphics device to the renderer. This ensures the renderer
-        // always has access to the current, valid render target, even after a resize.
         var renderer = new Backends.Direct2DRenderer(graphicsDevice);
         var textService = new Backends.DirectWriteTextService(graphicsDevice.DWriteFactory);
 

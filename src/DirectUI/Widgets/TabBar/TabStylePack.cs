@@ -20,28 +20,24 @@ public sealed class TabStylePack
         string fontName = "Segoe UI";
         float fontSize = 14f;
 
-        // Inactive tab
         Normal.FillColor = DefaultTheme.NormalFill;
         Normal.BorderColor = DefaultTheme.NormalBorder;
         Normal.BorderLength = 1f;
         Normal.Roundness = 0f;
         Normal.FontName = fontName; Normal.FontSize = fontSize;
 
-        // Inactive tab, hovered
         Hover.FillColor = DefaultTheme.HoverFill;
         Hover.BorderColor = hoverBorder;
         Hover.BorderLength = 1f;
         Hover.Roundness = 0f;
         Hover.FontName = fontName; Hover.FontSize = fontSize;
 
-        // Active tab
         Active.FillColor = panelBg;
         Active.BorderColor = hoverBorder;
         Active.BorderLengthTop = 1f; Active.BorderLengthLeft = 1f; Active.BorderLengthRight = 1f; Active.BorderLengthBottom = 0f;
         Active.Roundness = 0f;
         Active.FontName = fontName; Active.FontSize = fontSize;
 
-        // Active tab, hovered
         ActiveHover.FillColor = panelBg;
         ActiveHover.BorderColor = accentBorder;
         ActiveHover.BorderLengthTop = 1f; ActiveHover.BorderLengthLeft = 1f; ActiveHover.BorderLengthRight = 1f; ActiveHover.BorderLengthBottom = 0f;

@@ -31,10 +31,9 @@ internal class InternalKnobLogic
         var finalTheme = theme ?? state.GetOrCreateElement<KnobStyle>(themeId);
         if (theme is null)
         {
-            // Setup a default theme if none is provided
             finalTheme.BaseStyle.FillColor = DefaultTheme.NormalFill;
             finalTheme.BaseStyle.BorderColor = DefaultTheme.NormalBorder;
-            finalTheme.BaseStyle.Roundness = 1.0f; // Circle
+            finalTheme.BaseStyle.Roundness = 1.0f;
             finalTheme.BaseStyle.BorderLength = 1.5f;
             finalTheme.IndicatorColor = DefaultTheme.Accent;
             finalTheme.IndicatorThickness = Math.Max(1f, radius * 0.15f);
@@ -71,7 +70,7 @@ internal class InternalKnobLogic
 
         if (_isPressed)
         {
-            float deltaY = _dragStartPosition.Y - input.MousePosition.Y; // Inverted for natural feel
+            float deltaY = _dragStartPosition.Y - input.MousePosition.Y;
             float valueRange = maxValue - minValue;
             float change = deltaY * valueRange * sensitivity;
 
@@ -83,11 +82,8 @@ internal class InternalKnobLogic
             }
         }
 
-        // --- Drawing ---
-        // Base
         renderer.DrawBox(bounds, finalTheme.BaseStyle);
 
-        // Indicator
         float normalizedValue = (currentValue - minValue) / (maxValue - minValue);
         float angleRangeRad = finalTheme.AngleRangeDegrees * (float)Math.PI / 180f;
         float startAngleRad = finalTheme.StartAngleDegrees * (float)Math.PI / 180f;

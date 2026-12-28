@@ -105,12 +105,11 @@ public class AppController
     {
         _host.ModalWindowService.OpenModalWindow("Settings", 500, 400, _settingsWindow.Draw, resultCode =>
         {
-            if (resultCode == 0) // OK was clicked
+            if (resultCode == 0)
             {
                 _musicLibrary.ScanDirectoriesAsync(_settings.Directories);
                 _saveStateCallback();
             }
-            // If canceled, the settings window handles reverting its own state.
         });
     }
 }

@@ -10,15 +10,15 @@ public static partial class UI
         float currentValue,
         float minValue,
         float maxValue,
-        Vector2 size, // logical
-        Vector2 position, // logical
+        Vector2 size,
+        Vector2 position,
         float step,
         SliderStyle? theme,
         ButtonStylePack? grabberTheme,
-        Vector2? grabberSize, // logical
+        Vector2? grabberSize,
         bool disabled,
         object? userData,
-        Vector2? origin, // logical
+        Vector2? origin,
         Action<T> configureSpecifics) where T : InternalSliderLogic, new()
     {
         if (!IsContextValid()) return currentValue;
@@ -30,7 +30,6 @@ public static partial class UI
 
         Vector2 drawPos = Context.Layout.ApplyLayout(position);
 
-        // Automatic vertical position adjustment for HBox alignment
         if (Context.Layout.IsInLayoutContainer() && Context.Layout.PeekContainer() is HBoxContainerState hbox)
         {
             if (hbox.VerticalAlignment != VAlignment.Top && hbox.FixedRowHeight.HasValue)
@@ -49,7 +48,6 @@ public static partial class UI
             }
         }
 
-        // Culling Check using physical units
         Rect widgetBounds = new Rect(drawPos.X, drawPos.Y, physicalSize.X, physicalSize.Y);
         if (!Context.Layout.IsRectVisible(widgetBounds))
         {
@@ -59,7 +57,6 @@ public static partial class UI
 
         T sliderInstance = State.GetOrCreateElement<T>(intId);
 
-        // Configure instance with PHYSICAL units
         sliderInstance.Position = drawPos;
         sliderInstance.Size = physicalSize;
         sliderInstance.GrabberSize = (grabberSize ?? new Vector2(16, 16)) * scale;
@@ -72,7 +69,6 @@ public static partial class UI
         sliderInstance.Disabled = disabled;
         sliderInstance.UserData = userData;
 
-        // Configure slider-specific properties (H or V)
         configureSpecifics(sliderInstance);
 
         float newValue = sliderInstance.UpdateAndDraw(intId, currentValue);

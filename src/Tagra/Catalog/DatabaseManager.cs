@@ -11,7 +11,6 @@ public class DatabaseManager
     private readonly string _databasePath;
     private static readonly HashSet<string> _searchStopWords = new(StringComparer.OrdinalIgnoreCase) { "and", "or", "not" };
 
-    // A palette of default colors for new tags
     private static readonly List<string> _defaultTagColors = new()
     {
         "#e53935", "#d81b60", "#8e24aa", "#5e35b1", "#3949ab",
@@ -20,7 +19,6 @@ public class DatabaseManager
         "#f4511e", "#6d4c41", "#757575", "#546e7a"
     };
 
-    // A list of default emojis for new tags
     private static readonly List<string> _defaultTagEmojis = new()
     {
         "🔴", "🟠", "🟡", "🟢", "🔵", "🟣", "🟤", "⚫️", "⚪️",
@@ -67,7 +65,6 @@ public class DatabaseManager
         ";
         command.ExecuteNonQuery();
 
-        // --- Simple Migration: Add ColorHex column if it doesn't exist ---
         command.CommandText = "PRAGMA table_info(Tags);";
         bool colorHexColumnExists = false;
         using (var reader = command.ExecuteReader())
@@ -88,7 +85,6 @@ public class DatabaseManager
             command.CommandText = "ALTER TABLE Tags ADD COLUMN ColorHex TEXT NOT NULL DEFAULT '#757575';";
             command.ExecuteNonQuery();
 
-            // Assign colors to existing tags so they aren't all the default gray.
             var updateCommand = connection.CreateCommand();
             updateCommand.CommandText = "SELECT Id FROM Tags ORDER BY Id";
             var tagIds = new List<long>();
@@ -111,9 +107,7 @@ public class DatabaseManager
             }
             Console.WriteLine("[Database] Upgrade complete.");
         }
-        // --- End of ColorHex Migration ---
 
-        // --- Simple Migration: Add Emoji column if it doesn't exist ---
         command.CommandText = "PRAGMA table_info(Tags);";
         bool emojiColumnExists = false;
         using (var reader = command.ExecuteReader())
@@ -135,7 +129,6 @@ public class DatabaseManager
             command.ExecuteNonQuery();
             Console.WriteLine("[Database] Upgrade complete.");
         }
-        // --- End of Emoji Migration ---
     }
 
     public List<Tag> GetAllTags()
@@ -174,7 +167,6 @@ public class DatabaseManager
         using var connection = GetConnection();
         connection.Open();
 
-        // Get the current number of tags to pick a color and emoji
         var countCommand = connection.CreateCommand();
         countCommand.CommandText = "SELECT COUNT(*) FROM Tags";
         var tagCount = Convert.ToInt32(countCommand.ExecuteScalar());
@@ -191,7 +183,7 @@ public class DatabaseManager
         {
             return command.ExecuteNonQuery() > 0;
         }
-        catch (SqliteException ex) when (ex.SqliteErrorCode == 19) // UNIQUE constraint violation
+        catch (SqliteException ex) when (ex.SqliteErrorCode == 19)
         {
             Console.WriteLine($"Tag '{name}' already exists.");
             return false;
@@ -390,12 +382,10 @@ public class DatabaseManager
         using var connection = GetConnection();
         connection.Open();
         var command = connection.CreateCommand();
-        // Thanks to "ON DELETE CASCADE", entries in FileTags will be removed automatically.
         command.CommandText = "DELETE FROM Tags WHERE Id = @TagId";
         command.Parameters.AddWithValue("@TagId", tagId);
         command.ExecuteNonQuery();
     }
 
-    // Placeholder methods for future implementation
-    public void UpdateTagsForFile(long fileId, IEnumerable<long> tagIds) { /* ... */ }
+    public void UpdateTagsForFile(long fileId, IEnumerable<long> tagIds) {   }
 }

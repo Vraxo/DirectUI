@@ -4,9 +4,6 @@ using System.Text.Json;
 
 namespace Daw.Song;
 
-/// <summary>
-/// Handles saving and loading Song objects to and from JSON files.
-/// </summary>
 public static class SongSerializer
 {
     private static readonly JsonSerializerOptions _options = new()
@@ -15,11 +12,6 @@ public static class SongSerializer
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase
     };
 
-    /// <summary>
-    /// Saves a Song object to a specified JSON file path.
-    /// </summary>
-    /// <param name="song">The song to save.</param>
-    /// <param name="filePath">The path of the file (e.g., "mysong.dawjson").</param>
     public static void Save(Song song, string filePath)
     {
         try
@@ -30,15 +22,9 @@ public static class SongSerializer
         catch (Exception ex)
         {
             Console.WriteLine($"Error saving song to '{filePath}': {ex.Message}");
-            // Depending on the application, you might want to re-throw or handle this differently.
         }
     }
 
-    /// <summary>
-    /// Loads a Song object from a specified JSON file path.
-    /// </summary>
-    /// <param name="filePath">The path of the file to load.</param>
-    /// <returns>The loaded Song object, or null if loading fails.</returns>
     public static Song? Load(string filePath)
     {
         if (!File.Exists(filePath))

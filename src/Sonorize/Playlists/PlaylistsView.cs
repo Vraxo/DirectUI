@@ -25,8 +25,6 @@ public class PlaylistsView
 
     public void Draw(UIContext context, Vector2 position, Vector2 size, string? searchText)
     {
-        // This view is not part of the main navigation in the cloned design.
-        // The playlists are now displayed in the sidebar.
         UI.Text("playlists_placeholder", "Playlists are available in the sidebar.", size,
             textAlignment: new Alignment(HAlignment.Center, VAlignment.Center));
     }

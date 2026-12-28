@@ -1,5 +1,4 @@
-﻿// DirectUI/Source/Animation/AnimationManager.cs
-namespace DirectUI.Animation;
+﻿namespace DirectUI.Animation;
 
 public class AnimationManager
 {
@@ -8,7 +7,7 @@ public class AnimationManager
 
     public void Update(float currentTime)
     {
-        IsAnimating = false; // Reset at the start of the update
+        IsAnimating = false;
         var keys = new List<int>(_animatedProperties.Keys);
         foreach (var key in keys)
         {
@@ -16,7 +15,7 @@ public class AnimationManager
             {
                 if (animValue.Update(currentTime))
                 {
-                    IsAnimating = true; // Set to true if any animation is still running
+                    IsAnimating = true;
                 }
             }
         }
@@ -30,7 +29,6 @@ public class AnimationManager
             _animatedProperties[propertyId] = animValue;
         }
 
-        // Check if the target has changed
         if (animValue.TargetValue is not T || !EqualityComparer<T>.Default.Equals((T)animValue.TargetValue, targetValue))
         {
             animValue.Start(targetValue, currentTime, duration, easing);

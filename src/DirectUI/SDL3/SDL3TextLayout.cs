@@ -4,23 +4,18 @@ using System.Numerics;
 
 namespace DirectUI.Backends.SDL3;
 
-/// <summary>
-/// A minimal implementation of ITextLayout for SDL3.
-/// This will be expanded in a later step.
-/// </summary>
 internal unsafe class SDL3TextLayout : ITextLayout
 {
     public Vector2 Size { get; }
     public string Text { get; }
 
-    private readonly nint _fontPtr; // Pointer to the TTF.Font object
+    private readonly nint _fontPtr;
 
     public SDL3TextLayout(string text, nint fontPtr)
     {
         Text = text;
         _fontPtr = fontPtr;
 
-        // SDL3_ttf: Use TTF.GetStringSize instead of deprecated TTF.SizeUTF8
         if (!string.IsNullOrEmpty(text) && fontPtr != nint.Zero)
         {
             if (TTF.GetStringSize(fontPtr, text, 0, out int w, out int h))
@@ -41,17 +36,14 @@ internal unsafe class SDL3TextLayout : ITextLayout
 
     public TextHitTestMetrics HitTestTextPosition(int textPosition, bool isTrailingHit)
     {
-        // Placeholder implementation as SDL_ttf does not provide direct hit-testing.
         if (string.IsNullOrEmpty(Text)) return new TextHitTestMetrics(Vector2.Zero, Vector2.Zero);
 
         float approxCharWidth = Size.X / Math.Max(1, Text.Length);
         float x = textPosition * approxCharWidth;
         float width = approxCharWidth;
 
-        // Adjust x if it's a trailing hit, to measure the position AFTER the character
         if (isTrailingHit) x += approxCharWidth;
 
-        // Clamp to prevent out-of-bounds positions
         x = Math.Clamp(x, 0, Size.X);
 
         return new TextHitTestMetrics(new Vector2(x, 0), new Vector2(width, Size.Y));
@@ -59,7 +51,6 @@ internal unsafe class SDL3TextLayout : ITextLayout
 
     public TextHitTestResult HitTestPoint(Vector2 point)
     {
-        // Placeholder implementation as SDL_ttf does not provide direct hit-testing.
         if (string.IsNullOrEmpty(Text))
         {
             return new TextHitTestResult(0, false, false, new TextHitTestMetrics(Vector2.Zero, Vector2.Zero));
@@ -77,17 +68,15 @@ internal unsafe class SDL3TextLayout : ITextLayout
             isTrailingHit = (point.X % approxCharWidth) > (approxCharWidth / 2f);
         }
 
-        // Caret position can be one past the last character (i.e., at the end of the string).
         textPosition = Math.Clamp(textPosition, 0, Text.Length);
-        if (isTrailingHit && textPosition < Text.Length) // If it's a trailing hit and not at the very end
+        if (isTrailingHit && textPosition < Text.Length)
         {
             textPosition++;
         }
-        textPosition = Math.Clamp(textPosition, 0, Text.Length); // Final clamp
+        textPosition = Math.Clamp(textPosition, 0, Text.Length);
 
-        // Recalculate metrics for the specific hit position
         float hitMetricX = (textPosition == 0) ? 0 : (textPosition * approxCharWidth);
-        if (isTrailingHit && textPosition > 0) hitMetricX -= approxCharWidth; // Adjust if hit is trailing edge
+        if (isTrailingHit && textPosition > 0) hitMetricX -= approxCharWidth;
 
         return new TextHitTestResult(textPosition, isTrailingHit, isInside,
             new TextHitTestMetrics(new Vector2(hitMetricX, 0), new Vector2(approxCharWidth, Size.Y)));
@@ -95,6 +84,5 @@ internal unsafe class SDL3TextLayout : ITextLayout
 
     public void Dispose()
     {
-        // This object does not own the font pointer; it's owned by SDL3TextService.
     }
 }

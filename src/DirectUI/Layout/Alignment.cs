@@ -1,6 +1,4 @@
-﻿// Alignment.cs
-// Alignment.cs
-namespace DirectUI;
+﻿namespace DirectUI;
 
 public enum HAlignment { Left, Center, Right }
 public enum VAlignment { Top, Center, Bottom }

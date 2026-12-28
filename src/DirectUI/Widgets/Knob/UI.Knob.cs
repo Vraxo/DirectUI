@@ -5,18 +5,6 @@ namespace DirectUI;
 
 public static partial class UI
 {
-    /// <summary>
-    /// Draws a circular knob control. Value is changed by clicking and dragging vertically.
-    /// </summary>
-    /// <param name="id">A unique identifier for the knob.</param>
-    /// <param name="currentValue">The current value, passed by ref to be modified.</param>
-    /// <param name="minValue">The minimum value of the knob.</param>
-    /// <param name="maxValue">The maximum value of the knob.</param>
-    /// <param name="radius">The radius of the knob.</param>
-    /// <param name="theme">The style of the knob.</param>
-    /// <param name="disabled">Whether the knob is disabled.</param>
-    /// <param name="sensitivity">Controls how much the value changes per pixel of vertical mouse movement.</param>
-    /// <returns>True if the value was changed this frame, otherwise false.</returns>
     public static bool Knob(
         string id,
         ref float currentValue,
@@ -35,7 +23,6 @@ public static partial class UI
         Vector2 size = new(radius * 2, radius * 2);
         Vector2 drawPos = Context.Layout.GetCurrentPosition();
 
-        // New: Automatically adjust vertical position for HBox alignment
         if (Context.Layout.IsInLayoutContainer() && Context.Layout.PeekContainer() is HBoxContainerState hbox)
         {
             if (hbox.VerticalAlignment != VAlignment.Top && hbox.FixedRowHeight.HasValue)

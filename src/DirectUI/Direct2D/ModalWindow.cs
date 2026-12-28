@@ -187,8 +187,6 @@ public class ModalWindow : Win32Window
 
     protected override void OnDestroy()
     {
-        // Explicitly notify the owner that the modal has closed.
-        // This is a more robust pattern than the owner polling the handle.
         if (owner is Win32WindowHost host)
         {
             host.NotifyModalHasClosed();

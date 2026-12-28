@@ -28,7 +28,6 @@ public static partial class UI
 
         var startLayoutPos = Context.Layout.GetCurrentPosition();
 
-        // Draw indent lines
         int i = 0;
         foreach (var shouldDrawLine in treeState.IndentLineState)
         {
@@ -70,7 +69,6 @@ public static partial class UI
         var labelStyle = style.NodeLabelStyle;
         var labelTextAlignment = new Alignment(HAlignment.Left, VAlignment.Center);
         float labelMargin = 4;
-        // Use ITextService to measure text
         var labelSize = Context.TextService.MeasureText(node.Text, labelStyle.Normal);
         float labelWidth = labelSize.X + labelMargin * 2;
         var labelOffset = new Vector2(labelMargin, 0);

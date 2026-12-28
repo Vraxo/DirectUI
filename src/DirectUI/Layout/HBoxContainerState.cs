@@ -23,22 +23,17 @@ public class HBoxContainerState : ILayoutContainer
 
     public void Advance(Vector2 elementSize)
     {
-        // Update max height for the row
         if (elementSize.Y > MaxElementHeight)
         {
             MaxElementHeight = elementSize.Y;
         }
 
-        // Update total width for container bounds.
-        // The gap is added before each element except the first.
         if (ElementCount > 0)
         {
             AccumulatedWidth += Gap;
         }
         AccumulatedWidth += elementSize.X;
 
-        // Calculate the advance amount, including the gap *after* the current element,
-        // to correctly position the cursor for the start of the *next* element.
         float advanceX = elementSize.X + Gap;
         CurrentPosition = new Vector2(CurrentPosition.X + advanceX, CurrentPosition.Y);
 

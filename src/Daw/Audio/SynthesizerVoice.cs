@@ -5,10 +5,6 @@ using Daw.Core;
 
 namespace Daw.Audio;
 
-/// <summary>
-/// Represents a single note being played by the synthesizer.
-/// Implements ISampleSource to be used by CSCore's audio pipeline.
-/// </summary>
 public class SynthesizerVoice : ISampleSource
 {
     private readonly AdsrEnvelope _adsr;
@@ -19,7 +15,7 @@ public class SynthesizerVoice : ISampleSource
     public OscillatorType OscillatorType { get; set; } = OscillatorType.Sine;
     public WaveFormat WaveFormat { get; }
     public long Position { get; set; }
-    public long Length => 0; // Infinite
+    public long Length => 0;
     public bool CanSeek => false;
     public float Frequency => (float)_frequency;
 
@@ -39,7 +35,7 @@ public class SynthesizerVoice : ISampleSource
     {
         _frequency = MidiToFrequency(pitch);
         _amplitude = (velocity / 127f) * 0.2f;
-        _phase = 0; // Reset phase on new note
+        _phase = 0;
         _adsr.NoteOn();
     }
 
@@ -63,7 +59,7 @@ public class SynthesizerVoice : ISampleSource
                     sample = _phase < Math.PI ? 1.0f : -1.0f;
                     break;
                 case OscillatorType.Sawtooth:
-                    sample = (float)(_phase / Math.PI - 1.0); // Ramps from -1 to 1
+                    sample = (float)(_phase / Math.PI - 1.0);
                     break;
                 case OscillatorType.Triangle:
                     sample = (float)(2.0 / Math.PI * Math.Asin(Math.Sin(_phase)));
@@ -92,6 +88,5 @@ public class SynthesizerVoice : ISampleSource
 
     public void Dispose()
     {
-        // This class doesn't own unmanaged resources directly.
     }
 }

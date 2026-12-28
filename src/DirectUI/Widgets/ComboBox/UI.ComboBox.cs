@@ -21,7 +21,6 @@ public static partial class UI
         int intId = id.GetHashCode();
         Vector2 drawPos = Context.Layout.ApplyLayout(position);
 
-        // Culling check
         if (!Context.Layout.IsRectVisible(new(drawPos.X, drawPos.Y, size.X, size.Y)))
         {
             Context.Layout.AdvanceLayout(size);

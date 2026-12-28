@@ -2,9 +2,6 @@
 
 namespace Daw.Audio;
 
-/// <summary>
-/// A simple, linear ADSR (Attack, Decay, Sustain, Release) envelope generator.
-/// </summary>
 public class AdsrEnvelope
 {
     public enum AdsrState { Idle, Attack, Decay, Sustain, Release }
@@ -37,7 +34,7 @@ public class AdsrEnvelope
 
     public void NoteOn()
     {
-        UpdateRates(); // Recalculate in case properties changed
+        UpdateRates();
         State = AdsrState.Attack;
         Output = 0.0f;
     }

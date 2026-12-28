@@ -18,13 +18,12 @@ public static partial class UI
         const float tabHeight = 30f;
         float uniformTabWidth;
 
-        if (state.CachedUniformWidth < 0) // Not calculated yet, or invalidated.
+        if (state.CachedUniformWidth < 0)
         {
             float maxWidth = 0;
             var styleForMeasuring = tabTheme.Normal;
             foreach (var label in tabLabels)
             {
-                // Use ITextService to measure text
                 Vector2 measuredSize = Context.TextService.MeasureText(label, styleForMeasuring);
                 if (measuredSize.X > maxWidth)
                 {

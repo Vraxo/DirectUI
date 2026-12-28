@@ -1,11 +1,9 @@
-﻿// DirectUI/Source/Animation/ValueInterpolators.cs
-using System.Numerics;
+﻿using System.Numerics;
 
 namespace DirectUI.Animation;
 
 internal static class ValueInterpolators
 {
-    // Generic Lerp selector
     public static T Lerp<T>(T from, T to, float progress)
     {
         if (from is float fFrom && to is float fTo)
@@ -20,7 +18,6 @@ internal static class ValueInterpolators
         {
             return (T)(object)LerpVector2(v2From, v2To, progress);
         }
-        // If no specific lerp is found, snap to the target value at the end of the animation
         return progress >= 1.0f ? to : from;
     }
 

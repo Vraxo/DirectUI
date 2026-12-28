@@ -1,5 +1,4 @@
-﻿// Widgets/InternalHSliderLogic.cs
-using DirectUI.Core;
+﻿using DirectUI.Core;
 using DirectUI.Input;
 using System.Numerics;
 using Vortice.Mathematics;
@@ -137,7 +136,6 @@ internal class InternalHSliderLogic : InternalSliderLogic
 
         var foregroundStyle = (isTrackHovered || isGrabberPressed) ? Theme.ForegroundHover : Theme.Foreground;
 
-        // Changed to explicitly pass float components for Rect constructor
         renderer.DrawBox(new Rect(trackPosition.X, trackPosition.Y, Size.X, Size.Y), foregroundStyle);
         renderer.PopClipRect();
     }

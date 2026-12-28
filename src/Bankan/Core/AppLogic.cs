@@ -99,43 +99,34 @@ public class AppLogic : IAppLogic
         Vector2 windowSize = UI.Context.Renderer.RenderTargetSize;
         var scale = context.UIScale;
 
-        // --- Process Logic ---
         if (_dragDropHandler.Update())
         {
-            SaveState(); // Save if drag-drop resulted in a change
+            SaveState();
         }
         _modalManager.ProcessPendingActions();
 
-        // --- Draw UI ---
         DrawSettingsButton(windowSize, scale);
 
-        // --- Define board dimensions in LOGICAL units for UI controls ---
         float columnLogicalWidth = 350f;
         float columnLogicalGap = 40f;
         var boardLogicalPadding = new Vector2(20, 20);
         var topLogicalMargin = 80f;
 
-        // The scroll area takes up the remaining space.
         var scrollAreaLogicalSize = new Vector2(
             (windowSize.X / scale) - boardLogicalPadding.X * 2,
             (windowSize.Y / scale) - topLogicalMargin - boardLogicalPadding.Y
         );
 
-        // Use a container to position the scroll area within the padding.
         UI.BeginVBoxContainer("main_layout", Vector2.Zero);
         UI.Context.Layout.AdvanceLayout(new Vector2(boardLogicalPadding.X, topLogicalMargin));
 
         UI.BeginScrollArea("board_scroll_area", scrollAreaLogicalSize);
 
-        // Inside the scroll area, we use the BoardRenderer which starts its own HBox.
-        // We pass logical (unscaled) dimensions to it.
         _boardRenderer.DrawBoard(columnLogicalWidth, columnLogicalGap);
 
         UI.EndScrollArea();
         UI.EndVBoxContainer();
 
-        // Draw overlays (e.g., the task being dragged) on top of everything else.
-        // The width passed here should be physical.
         _dragDropHandler.DrawDraggedTaskOverlay((columnLogicalWidth * scale) - (30f * scale));
     }
 

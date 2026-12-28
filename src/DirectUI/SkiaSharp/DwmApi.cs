@@ -2,9 +2,6 @@
 
 namespace DirectUI.Backends.SkiaSharp;
 
-/// <summary>
-/// Contains P/Invoke definitions for the Windows Desktop Window Manager (DWM) API.
-/// </summary>
 internal static class DwmApi
 {
     [DllImport("dwmapi.dll")]
@@ -29,8 +26,8 @@ internal static class DwmApi
     {
         DWMSBT_AUTO = 0,
         DWMSBT_NONE = 1,
-        DWMSBT_MAINWINDOW = 2,       // Mica
-        DWMSBT_TRANSIENTWINDOW = 3,  // Acrylic
-        DWMSBT_TABBEDWINDOW = 4      // Tabbed
+        DWMSBT_MAINWINDOW = 2,
+        DWMSBT_TRANSIENTWINDOW = 3,
+        DWMSBT_TABBEDWINDOW = 4
     }
 }

@@ -78,17 +78,14 @@ public class MainContentPanel
 
         var itemBounds = new Rect(startPos.X * scale, startPos.Y * scale, logicalSize.X * scale, logicalSize.Y * scale);
 
-        // Manual Hit-testing for selection
         if (itemBounds.Contains(context.InputState.MousePosition) && context.InputState.WasLeftMousePressedThisFrame)
         {
             _app.SelectedFile = file;
             _app.RefreshDataForSelectedFile();
         }
 
-        // --- Visuals ---
         UI.BeginVBoxContainer($"file_item_{file.Id}", startPos, gap: 4);
 
-        // Thumbnail or placeholder
         byte[]? thumbData = _app.ThumbnailService.GetThumbnail(file.Path, 100);
         if (thumbData != null)
         {
@@ -100,12 +97,10 @@ public class MainContentPanel
             UI.Box($"placeholder_{file.Id}", new Vector2(logicalSize.X, 100), boxStyle);
         }
 
-        // Filename
         UI.WrappedText($"filename_{file.Id}", Path.GetFileName(file.Path), new Vector2(logicalSize.X, logicalSize.Y - 104));
 
-        UI.EndVBoxContainer(advanceParentLayout: false); // We are doing custom layout advancement
+        UI.EndVBoxContainer(advanceParentLayout: false);
 
-        // Draw selection highlight manually
         if (isSelected)
         {
             var highlightStyle = new BoxStyle
@@ -118,7 +113,6 @@ public class MainContentPanel
             context.Renderer.DrawBox(itemBounds, highlightStyle);
         }
 
-        // Manually advance the parent grid container
         context.Layout.AdvanceLayout(logicalSize);
     }
 }

@@ -33,14 +33,10 @@ public class PlayerBarView
 
         var layout = CalculateLayout(controlsRect);
 
-        // --- Left Panel: Track Info ---
         DrawTrackInfo(context, currentTrack, layout.LeftPanelRect);
 
-        // --- Center Panel: Playback Controls & Seek ---
         DrawCenterPanel(context, layout.CenterPanelRect);
 
-        // --- Right Panel: Volume ---
-        // (Placeholder for volume control)
     }
 
     private void DrawBackground(UIContext context, Vortice.Mathematics.Rect controlsRect, MusicFile? currentTrack)
@@ -127,15 +123,12 @@ public class PlayerBarView
         var smallButtonSize = new Vector2(32, 32);
         var playButtonSize = new Vector2(36, 36);
 
-        // Theme for standard icon buttons
         var theme = new ButtonStylePack { FontName = "FontAwesomeSolid", FontSize = 14, Roundness = 1f };
         theme.Normal.FillColor = Colors.Transparent;
 
-        // Theme for toggle buttons (shuffle, repeat)
         var toggleTheme = new ButtonStylePack(theme);
         toggleTheme.Active.FontColor = DefaultTheme.Accent;
 
-        // Theme for the larger play/pause button
         var playTheme = new ButtonStylePack(theme) { FontSize = 22 };
 
 
@@ -146,18 +139,18 @@ public class PlayerBarView
         UI.BeginHBoxContainer("playbackButtons", new Vector2(buttonsStartX, 0), gap, VAlignment.Center, fixedRowHeight: playButtonSize.Y);
         {
             bool isShuffleActive = _playbackManager.Mode == PlaybackMode.Shuffle;
-            if (UI.Button("shuffle", "\uF074", smallButtonSize, theme: toggleTheme, isActive: isShuffleActive)) // fa-random
+            if (UI.Button("shuffle", "\uF074", smallButtonSize, theme: toggleTheme, isActive: isShuffleActive))
                 _playbackManager.Mode = isShuffleActive ? PlaybackMode.Sequential : PlaybackMode.Shuffle;
 
-            if (UI.Button("prev", "\uF048", smallButtonSize, theme: theme)) _playbackManager.Previous(); // fa-step-backward
+            if (UI.Button("prev", "\uF048", smallButtonSize, theme: theme)) _playbackManager.Previous();
 
-            string playIcon = _playbackManager.IsPlaying ? "\uF04C" : "\uF04B"; // fa-pause : fa-play
+            string playIcon = _playbackManager.IsPlaying ? "\uF04C" : "\uF04B";
             if (UI.Button("play", playIcon, playButtonSize, theme: playTheme)) _playbackManager.TogglePlayPause();
 
-            if (UI.Button("next", "\uF051", smallButtonSize, theme: theme)) _playbackManager.Next(); // fa-step-forward
+            if (UI.Button("next", "\uF051", smallButtonSize, theme: theme)) _playbackManager.Next();
 
             bool isRepeatActive = _playbackManager.EndAction == PlaybackEndAction.RepeatSong;
-            if (UI.Button("repeat", "\uF363", smallButtonSize, theme: toggleTheme, isActive: isRepeatActive)) // fa-repeat
+            if (UI.Button("repeat", "\uF363", smallButtonSize, theme: toggleTheme, isActive: isRepeatActive))
                 _playbackManager.EndAction = isRepeatActive ? PlaybackEndAction.NextInQueue : PlaybackEndAction.RepeatSong;
         }
         UI.EndHBoxContainer();
@@ -180,13 +173,11 @@ public class PlayerBarView
         {
             UI.Text("currentTime", currentTimeStr, new(timeLabelWidth, 20), timeStyle, new(HAlignment.Right, VAlignment.Center));
 
-            // Custom theme for the Spotify-like seek slider
             var sliderTheme = new SliderStyle();
             sliderTheme.Background.FillColor = new Color(0.3f, 0.3f, 0.3f, 1f);
             sliderTheme.Foreground.FillColor = new Color(0.9f, 0.9f, 0.9f, 1f);
-            sliderTheme.ForegroundHover.FillColor = new Color(30, 215, 96, 255); // Spotify Green
+            sliderTheme.ForegroundHover.FillColor = new Color(30, 215, 96, 255);
 
-            // This theme makes the thumb invisible by default, but visible on hover.
             var grabberTheme = new ButtonStylePack();
             grabberTheme.Normal.FillColor = Colors.Transparent;
             grabberTheme.Normal.BorderColor = Colors.Transparent;
@@ -194,7 +185,7 @@ public class PlayerBarView
             grabberTheme.Hover.BorderColor = Colors.Transparent;
             grabberTheme.Pressed.FillColor = Colors.White;
             grabberTheme.Pressed.BorderColor = Colors.Transparent;
-            grabberTheme.Roundness = 1f; // Make it a circle
+            grabberTheme.Roundness = 1f;
 
             int sliderId = "seekSlider".GetHashCode();
             bool isDragging = UI.State.ActivelyPressedElementId == sliderId;
@@ -221,7 +212,7 @@ public class PlayerBarView
         float rightWidth = Math.Max(180, controlsRect.Width * 0.3f);
         float centerWidth = controlsRect.Width - leftWidth - rightWidth;
 
-        if (centerWidth < 300) // Adjust if center is too cramped
+        if (centerWidth < 300)
         {
             float deficit = 300 - centerWidth;
             leftWidth -= deficit / 2;

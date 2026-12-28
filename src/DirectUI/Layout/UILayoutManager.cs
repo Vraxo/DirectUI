@@ -42,7 +42,6 @@ public class UILayoutManager
         {
             return _clipRectStack.Peek();
         }
-        // Return a very large rectangle representing no clipping
         return new Rect(float.MinValue / 2, float.MinValue / 2, float.MaxValue, float.MaxValue);
     }
 
@@ -52,7 +51,6 @@ public class UILayoutManager
 
         var currentClip = GetCurrentClipRect();
 
-        // Basic intersection test
         return rect.X < currentClip.X + currentClip.Width &&
                rect.X + rect.Width > currentClip.X &&
                rect.Y < currentClip.Y + currentClip.Height &&
@@ -83,11 +81,9 @@ public class UILayoutManager
     {
         var hboxState = GetOrCreateHBoxState(id);
 
-        // Calculate the actual starting position by inheriting from the parent container.
         var parentStartPosition = IsInLayoutContainer() ? GetCurrentPosition() : Vector2.Zero;
         var actualStartPosition = parentStartPosition + relativePosition;
 
-        // Reset per-frame properties with the correct starting position.
         hboxState.StartPosition = actualStartPosition;
         hboxState.CurrentPosition = actualStartPosition;
         hboxState.Gap = gap;
@@ -102,11 +98,9 @@ public class UILayoutManager
     {
         VBoxContainerState vboxState = GetOrCreateVBoxState(id);
 
-        // Calculate the actual starting position by inheriting from the parent container.
         var parentStartPosition = IsInLayoutContainer() ? GetCurrentPosition() : Vector2.Zero;
         var actualStartPosition = parentStartPosition + relativePosition;
 
-        // Reset per-frame properties with the correct starting position.
         vboxState.StartPosition = actualStartPosition;
         vboxState.CurrentPosition = actualStartPosition;
         vboxState.Gap = gap;
@@ -121,15 +115,12 @@ public class UILayoutManager
 
     public Vector2 ApplyLayout(Vector2 positionOffset)
     {
-        // Calculate the final logical position.
         var logicalPosition = IsInLayoutContainer() ? GetCurrentPosition() + positionOffset : positionOffset;
-        // Return the physical, scaled position for rendering.
         return logicalPosition * _uiScale;
     }
 
     public void AdvanceLayout(Vector2 elementSize)
     {
-        // This method receives a logical size and advances the internal logical layout.
         if (IsInLayoutContainer())
         {
             AdvanceContainerLayout(new Vector2(Math.Max(0, elementSize.X), Math.Max(0, elementSize.Y)));
@@ -142,7 +133,6 @@ public class UILayoutManager
         {
             return Vector2.Zero;
         }
-        // Polymorphic call to the container at the top of the stack. Returns a logical position.
         return _containerStack.Peek().GetCurrentPosition();
     }
 
@@ -150,7 +140,6 @@ public class UILayoutManager
     {
         if (_containerStack.Count == 0) return;
 
-        // Polymorphic call to the container at the top of the stack with a logical size.
         _containerStack.Peek().Advance(elementSize);
     }
 }

@@ -22,10 +22,8 @@ public class TimelineView
     {
         var renderer = UI.Context.Renderer;
 
-        // Draw background
         renderer.DrawBox(viewArea, new BoxStyle { FillColor = DawTheme.PanelBackground, Roundness = 0, BorderColor = DawTheme.Border, BorderLengthBottom = 1 });
 
-        // Define the interactive grid area, excluding the keyboard space
         var timelineGridArea = new Rect(viewArea.X + DawMetrics.KeyboardWidth, viewArea.Y, viewArea.Width - DawMetrics.KeyboardWidth, viewArea.Height);
 
         HandleInput(timelineGridArea, song, panOffset, zoom);
@@ -42,10 +40,9 @@ public class TimelineView
         if (isHovering && input.WasLeftMousePressedThisFrame)
         {
             _isDraggingLoop = true;
-            // Start dragging, set start point.
             float time = ScreenToTime(mousePos.X, gridArea, song, panOffset, zoom);
             song.LoopStartMs = (long)time;
-            song.LoopEndMs = (long)time; // Collapse to start point initially
+            song.LoopEndMs = (long)time;
         }
 
         if (!input.IsLeftMouseDown)
@@ -55,15 +52,13 @@ public class TimelineView
 
         if (_isDraggingLoop)
         {
-            // Update end point while dragging
             float time = ScreenToTime(mousePos.X, gridArea, song, panOffset, zoom);
             song.LoopEndMs = (long)time;
         }
 
-        // After dragging is finished, ensure start is always less than end
         if (!_isDraggingLoop && song.LoopStartMs > song.LoopEndMs)
         {
-            (song.LoopEndMs, song.LoopStartMs) = (song.LoopStartMs, song.LoopEndMs); // Tuple swap
+            (song.LoopEndMs, song.LoopStartMs) = (song.LoopStartMs, song.LoopEndMs);
         }
     }
 
@@ -77,10 +72,8 @@ public class TimelineView
         float pixelsPerBeat = msPerBeat * pixelsPerMs;
         float pixelsPerMeasure = pixelsPerBeat * 4;
 
-        // Don't draw if beats are too close together
         if (pixelsPerBeat < 5) return;
 
-        // Calculate the first visible beat number based on panning
         int firstBeat = (int)Math.Floor(panOffset.X / pixelsPerBeat);
         float startX = gridArea.X - (panOffset.X % pixelsPerBeat);
 
@@ -112,7 +105,6 @@ public class TimelineView
         float start = song.LoopStartMs;
         float end = song.LoopEndMs;
 
-        // Handle the case where the user is dragging from right to left
         if (_isDraggingLoop && start > end)
         {
             (end, start) = (start, end);
@@ -123,7 +115,6 @@ public class TimelineView
 
         var loopRect = new Rect(startX, gridArea.Y, endX - startX, gridArea.Height);
 
-        // Clamp to visible area for drawing
         loopRect.X = Math.Max(loopRect.X, gridArea.X);
         loopRect.Width = Math.Min(endX, gridArea.Right) - loopRect.X;
 

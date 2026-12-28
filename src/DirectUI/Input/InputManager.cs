@@ -1,14 +1,13 @@
-﻿using Raylib_cs; // Added for Raylib backend
+﻿using Raylib_cs;
 using SDL3;
 using System.Numerics;
-using System.Runtime.InteropServices; // Added for Marshal
-using static SDL3.SDL; // Added for SDL3 backend
+using System.Runtime.InteropServices;
+using static SDL3.SDL;
 
 namespace DirectUI.Input;
 
 public class InputManager
 {
-    // Persistent state (held across frames)
     private Vector2 _currentMousePos = new(-1, -1);
     private Vector2 _previousMousePos = new(-1, -1);
     private bool _isLeftMouseButtonDown;
@@ -16,7 +15,6 @@ public class InputManager
     private bool _isMiddleMouseButtonDown;
     private readonly HashSet<Keys> _heldKeys = new();
 
-    // Per-frame state (reset every frame)
     private bool _wasLeftMouseClickedThisFrame;
     private bool _wasRightMouseClickedThisFrame;
     private bool _wasMiddleMouseClickedThisFrame;
@@ -26,10 +24,6 @@ public class InputManager
     private readonly List<Keys> _releasedKeysThisFrame = new();
     private readonly List<MouseButton> _pressedMouseButtonsThisFrame = new();
 
-    /// <summary>
-    /// Tracks if any input has occurred since the last frame was prepared.
-    /// This is used to determine if the UI is "dirty" and needs a redraw.
-    /// </summary>
     public bool HasInputSinceLastFrame { get; private set; } = true;
 
     public InputState GetCurrentState()
@@ -44,11 +38,11 @@ public class InputManager
             _wasMiddleMouseClickedThisFrame,
             _isMiddleMouseButtonDown,
             _scrollDeltaThisFrame,
-            [.. _typedCharsThisFrame], // Create a copy for the readonly list
+            [.. _typedCharsThisFrame],
             _pressedKeysThisFrame,
             _releasedKeysThisFrame,
             _heldKeys,
-            [.. _pressedMouseButtonsThisFrame] // Create a copy for the readonly list
+            [.. _pressedMouseButtonsThisFrame]
         );
     }
 
@@ -119,24 +113,19 @@ public class InputManager
 
     public void AddCharacterInput(string text)
     {
-        // Instead of breaking into individual chars, store the complete string
-        // or at least mark surrogate pairs
         foreach (char c in text)
         {
             _typedCharsThisFrame.Enqueue(c);
         }
         HasInputSinceLastFrame = true;
 
-        // If it was a surrogate pair, add a marker
         if (text.Length == 2 && char.IsSurrogatePair(text[0], text[1]))
         {
-            // We could add a special marker, but let's try a different approach
         }
     }
 
     public void AddCharacterInput(char c)
     {
-        // Filter out control characters except for tab and newline which might be useful in text boxes.
         if (!char.IsControl(c) || c == '\t' || c == '\n')
         {
             _typedCharsThisFrame.Enqueue(c);
@@ -166,13 +155,10 @@ public class InputManager
 
     public void HardReset()
     {
-        // Resets persistent state that might be invalid after losing focus,
-        // e.g. after a modal window closes.
         _isLeftMouseButtonDown = false;
         _isRightMouseButtonDown = false;
         _isMiddleMouseButtonDown = false;
         _heldKeys.Clear();
-        // Also clear per-frame state for good measure.
         PrepareNextFrame();
     }
 
@@ -222,11 +208,9 @@ public class InputManager
 
     public void ProcessRaylibInput()
     {
-        // Mouse position
         Vector2 mousePos = Raylib.GetMousePosition();
         SetMousePosition((int)mousePos.X, (int)mousePos.Y);
 
-        // Mouse buttons
         if (Raylib.IsMouseButtonPressed(Raylib_cs.MouseButton.Left)) SetMouseDown(MouseButton.Left);
         if (Raylib.IsMouseButtonReleased(Raylib_cs.MouseButton.Left)) SetMouseUp(MouseButton.Left);
         if (Raylib.IsMouseButtonPressed(Raylib_cs.MouseButton.Right)) SetMouseDown(MouseButton.Right);
@@ -234,14 +218,12 @@ public class InputManager
         if (Raylib.IsMouseButtonPressed(Raylib_cs.MouseButton.Middle)) SetMouseDown(MouseButton.Middle);
         if (Raylib.IsMouseButtonReleased(Raylib_cs.MouseButton.Middle)) SetMouseUp(MouseButton.Middle);
 
-        // Mouse wheel
         float wheelMove = Raylib.GetMouseWheelMove();
         if (wheelMove != 0) AddMouseWheelDelta(wheelMove);
 
-        // Keyboard keys
         foreach (KeyboardKey rlKey in Enum.GetValues(typeof(KeyboardKey)))
         {
-            if (rlKey == KeyboardKey.Null) continue; // Skip NULL key
+            if (rlKey == KeyboardKey.Null) continue;
 
             Keys mappedKey = MapRaylibKeyToDirectUIKey(rlKey);
             if (mappedKey == Keys.Unknown) continue;
@@ -250,7 +232,6 @@ public class InputManager
             if (Raylib.IsKeyReleased(rlKey)) AddKeyReleased(mappedKey);
         }
 
-        // Character input
         int charValue = Raylib.GetCharPressed();
         while (charValue > 0)
         {
@@ -263,19 +244,17 @@ public class InputManager
         switch ((EventType)sdlEvent.Type)
         {
             case EventType.MouseButtonDown:
-                SetMousePosition((int)sdlEvent.Button.X, (int)sdlEvent.Button.Y); // Update position on click
-                SetMouseDown(MapSDL3MouseButtonToDirectUIButton(sdlEvent.Button.Button)); // Pass byte directly
+                SetMousePosition((int)sdlEvent.Button.X, (int)sdlEvent.Button.Y);
+                SetMouseDown(MapSDL3MouseButtonToDirectUIButton(sdlEvent.Button.Button));
                 break;
             case EventType.MouseButtonUp:
-                SetMousePosition((int)sdlEvent.Button.X, (int)sdlEvent.Button.Y); // Update position on release
-                SetMouseUp(MapSDL3MouseButtonToDirectUIButton(sdlEvent.Button.Button)); // Pass byte directly
+                SetMousePosition((int)sdlEvent.Button.X, (int)sdlEvent.Button.Y);
+                SetMouseUp(MapSDL3MouseButtonToDirectUIButton(sdlEvent.Button.Button));
                 break;
-            case EventType.MouseMotion: // ADDED: Handle mouse motion to update position
+            case EventType.MouseMotion:
                 SetMousePosition((int)sdlEvent.Motion.X, (int)sdlEvent.Motion.Y);
                 break;
             case EventType.MouseWheel:
-                // SDL wheel delta is usually in integers (e.g., 1 or -1)
-                // Normalize it similar to Win32/Veldrid
                 float deltaY = sdlEvent.Wheel.Y;
                 AddMouseWheelDelta(deltaY);
                 break;
@@ -288,8 +267,6 @@ public class InputManager
                 if (mappedKeyUp != Keys.Unknown) AddKeyReleased(mappedKeyUp);
                 break;
             case EventType.TextInput:
-                // Correct way to get character input from SDL3 when `text` is exposed as `nint`
-                // `sdlEvent.Text.text` is already an unmanaged pointer (`nint`).
                 string typedText = Marshal.PtrToStringUTF8(sdlEvent.Text.Text);
                 if (!string.IsNullOrEmpty(typedText))
                 {
@@ -309,15 +286,14 @@ public class InputManager
             Veldrid.MouseButton.Left => MouseButton.Left,
             Veldrid.MouseButton.Right => MouseButton.Right,
             Veldrid.MouseButton.Middle => MouseButton.Middle,
-            Veldrid.MouseButton.Button1 => MouseButton.XButton1, // Assuming Button1 is XButton1
-            Veldrid.MouseButton.Button2 => MouseButton.XButton2, // Assuming Button2 is XButton2
-            _ => MouseButton.Left, // Default case
+            Veldrid.MouseButton.Button1 => MouseButton.XButton1,
+            Veldrid.MouseButton.Button2 => MouseButton.XButton2,
+            _ => MouseButton.Left,
         };
     }
 
     private static Keys MapRaylibKeyToDirectUIKey(KeyboardKey rlKey)
     {
-        // Updated to use PascalCase enum members without the KEY_ prefix
         return rlKey switch
         {
             KeyboardKey.Backspace => Keys.Backspace,
@@ -395,7 +371,7 @@ public class InputManager
         };
     }
 
-    private static MouseButton MapSDL3MouseButtonToDirectUIButton(byte sdlButton) // Changed parameter type to byte
+    private static MouseButton MapSDL3MouseButtonToDirectUIButton(byte sdlButton)
     {
         return sdlButton switch
         {
@@ -404,7 +380,7 @@ public class InputManager
             SDL.ButtonRight => MouseButton.Right,
             SDL.ButtonX1 => MouseButton.XButton1,
             SDL.ButtonX2 => MouseButton.XButton2,
-            _ => MouseButton.Left, // Fallback, though ideally all used buttons are mapped.
+            _ => MouseButton.Left,
         };
     }
     private static Keys MapSDL3ScanCodeToDirectUIKey(Scancode sdlScancode)
@@ -413,7 +389,7 @@ public class InputManager
         {
             Scancode.Backspace => Keys.Backspace,
             Scancode.Tab => Keys.Tab,
-            Scancode.Return => Keys.Enter, // RETURN is Enter
+            Scancode.Return => Keys.Enter,
             Scancode.LShift => Keys.Shift,
             Scancode.RShift => Keys.Shift,
             Scancode.LCtrl => Keys.Control,
@@ -434,16 +410,6 @@ public class InputManager
             Scancode.Down => Keys.DownArrow,
             Scancode.Insert => Keys.Insert,
             Scancode.Delete => Keys.Delete,
-            //Scancode.Num0 => Keys.D0,
-            //Scancode.Num1 => Keys.D1,
-            //Scancode.Num2 => Keys.D2,
-            //Scancode.Num3 => Keys.D3,
-            //Scancode.Num4 => Keys.D4,
-            //Scancode.Num5 => Keys.D5,
-            //Scancode.Num6 => Keys.D6,
-            //Scancode.Num7 => Keys.D7,
-            //Scancode.Num8 => Keys.D8,
-            //Scancode.Num9 => Keys.D9,
             Scancode.A => Keys.A,
             Scancode.B => Keys.B,
             Scancode.C => Keys.C,
@@ -482,9 +448,9 @@ public class InputManager
             Scancode.F10 => Keys.F10,
             Scancode.F11 => Keys.F11,
             Scancode.F12 => Keys.F12,
-            Scancode.LGUI => Keys.LeftWindows, // Left GUI key (Windows, Command, etc.)
-            Scancode.RGUI => Keys.RightWindows, // Right GUI key
-            Scancode.Application => Keys.Menu, // Application key (right-click menu)
+            Scancode.LGUI => Keys.LeftWindows,
+            Scancode.RGUI => Keys.RightWindows,
+            Scancode.Application => Keys.Menu,
             _ => Keys.Unknown,
         };
     }

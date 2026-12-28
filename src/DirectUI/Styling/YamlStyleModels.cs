@@ -1,5 +1,4 @@
-﻿// DirectUI/Source/Styling/YamlStyleModels.cs
-using Vortice.DirectWrite;
+﻿using Vortice.DirectWrite;
 
 namespace DirectUI.Styling;
 
@@ -11,7 +10,6 @@ internal class YamlAnimationInfo
 
 internal class YamlButtonStyle
 {
-    // BoxStyle properties
     public float? Roundness { get; set; }
     public object? FillColor { get; set; }
     public object? BorderColor { get; set; }
@@ -21,7 +19,6 @@ internal class YamlButtonStyle
     public float? BorderLengthBottom { get; set; }
     public float? BorderLengthLeft { get; set; }
 
-    // ButtonStyle properties
     public object? FontColor { get; set; }
     public string? FontName { get; set; }
     public float? FontSize { get; set; }
@@ -30,13 +27,11 @@ internal class YamlButtonStyle
     public FontStretch? FontStretch { get; set; }
     public List<float>? Scale { get; set; }
 
-    // State-specific animation
     public YamlAnimationInfo? Animation { get; set; }
 }
 
 internal class YamlButtonStylePack
 {
-    // Properties to match ButtonStylePack states
     public YamlButtonStyle? Normal { get; set; }
     public YamlButtonStyle? Hover { get; set; }
     public YamlButtonStyle? Pressed { get; set; }
@@ -45,7 +40,6 @@ internal class YamlButtonStylePack
     public YamlButtonStyle? Active { get; set; }
     public YamlButtonStyle? ActiveHover { get; set; }
 
-    // Properties that can be set on the pack level
     public float? Roundness { get; set; }
     public float? BorderLength { get; set; }
     public string? FontName { get; set; }
@@ -54,6 +48,5 @@ internal class YamlButtonStylePack
     public FontStyle? FontStyle { get; set; }
     public FontStretch? FontStretch { get; set; }
 
-    // Global/fallback animation properties for the pack
     public YamlAnimationInfo? Animation { get; set; }
 }

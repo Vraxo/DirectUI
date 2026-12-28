@@ -1,16 +1,11 @@
-﻿// Widgets/InternalScrollBarLogic.cs
-using DirectUI.Core; // Ensure this is present for IRenderer
+﻿using DirectUI.Core;
 using System.Numerics;
 using Vortice.Mathematics;
 
 namespace DirectUI;
 
-/// <summary>
-/// Internal class that encapsulates the state, logic, and drawing for a proportional scrollbar.
-/// </summary>
 internal class InternalScrollBarLogic
 {
-    // --- Configuration (set per-frame) ---
     public Vector2 Position { get; set; }
     public float TrackLength { get; set; }
     public float TrackThickness { get; set; }
@@ -20,7 +15,6 @@ internal class InternalScrollBarLogic
     public SliderStyle Theme { get; set; } = new();
     public ButtonStylePack ThumbTheme { get; set; } = new();
 
-    // --- Internal State ---
     private int _id;
     private bool _isThumbHovered;
     private bool _isThumbPressed;
@@ -28,12 +22,9 @@ internal class InternalScrollBarLogic
     private float _dragStartMousePos;
     private float _dragStartScrollOffset;
 
-    /// <summary>
-    /// The main update and draw entry point called by the public UI method.
-    /// </summary>
     public float UpdateAndDraw(int id, float currentScrollOffset)
     {
-        if (VisibleSize >= ContentSize) return 0; // No scrolling needed, offset must be 0.
+        if (VisibleSize >= ContentSize) return 0;
 
         _id = id;
         var context = UI.Context;
@@ -47,9 +38,9 @@ internal class InternalScrollBarLogic
         _isThumbPressed = state.ActivelyPressedElementId == _id;
         ThumbTheme.UpdateCurrentStyle(_isThumbHovered, _isThumbPressed, false, _isFocused);
 
-        if (renderer is not null) // Check if renderer is available
+        if (renderer is not null)
         {
-            Draw(renderer, newScrollOffset); // Pass the renderer instance
+            Draw(renderer, newScrollOffset);
         }
 
         return newScrollOffset;
@@ -69,7 +60,7 @@ internal class InternalScrollBarLogic
 
         float viewRatio = VisibleSize / ContentSize;
         thumbLength = TrackLength * viewRatio;
-        float minThumbLength = 20f; // Ensure thumb is always grabbable
+        float minThumbLength = 20f;
         thumbLength = Math.Max(minThumbLength, thumbLength);
 
         float maxScrollOffset = ContentSize - VisibleSize;
@@ -109,7 +100,6 @@ internal class InternalScrollBarLogic
 
         if (input.WasLeftMousePressedThisFrame && state.PotentialInputTargetId == _id)
         {
-            // Use a high layer to ensure scrollbars win input capture over content.
             state.ClickCaptureServer.RequestCapture(_id, 10);
             if (state.TrySetActivePress(_id, 10))
             {
@@ -121,7 +111,7 @@ internal class InternalScrollBarLogic
                     _dragStartMousePos = IsVertical ? input.MousePosition.Y : input.MousePosition.X;
                     _dragStartScrollOffset = currentScrollOffset;
                 }
-                else // Clicked on track
+                else
                 {
                     float mousePosOnTrack = IsVertical ? input.MousePosition.Y : input.MousePosition.X;
                     float thumbStart = IsVertical ? thumbBounds.Y : thumbBounds.X;
@@ -159,12 +149,10 @@ internal class InternalScrollBarLogic
         return currentScrollOffset;
     }
 
-    private void Draw(IRenderer renderer, float currentScrollOffset) // Changed ID2D1RenderTarget to IRenderer
+    private void Draw(IRenderer renderer, float currentScrollOffset)
     {
-        // Draw Track
         renderer.DrawBox(GetTrackBounds(), Theme.Background);
 
-        // Draw Thumb
         var thumbBounds = GetThumbBounds(currentScrollOffset, out _);
         if (thumbBounds.Width > 0 && thumbBounds.Height > 0)
         {
@@ -175,7 +163,6 @@ internal class InternalScrollBarLogic
                 BorderLength = ThumbTheme.Current.BorderLength,
                 Roundness = ThumbTheme.Current.Roundness
             };
-            // Convert Vortice.Mathematics.Rect to System.Numerics.Vector2 for size
             renderer.DrawBox(new Rect(thumbBounds.X, thumbBounds.Y, thumbBounds.Width, thumbBounds.Height), thumbStyle);
         }
     }

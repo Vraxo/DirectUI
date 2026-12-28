@@ -1,15 +1,10 @@
-﻿// DirectUI/Backends/DirectWriteTextLayout.cs
-using DirectUI.Core;
+﻿using DirectUI.Core;
 using SharpGen.Runtime;
 using System.Numerics;
 using Vortice.DirectWrite;
 
 namespace DirectUI.Backends.Direct2D;
 
-/// <summary>
-/// A DirectWrite-specific implementation of the ITextLayout interface.
-/// This class wraps an IDWriteTextLayout object. It is internal to the backend.
-/// </summary>
 internal class DirectWriteTextLayout : ITextLayout
 {
     public IDWriteTextLayout DWriteLayout { get; }
@@ -17,11 +12,11 @@ internal class DirectWriteTextLayout : ITextLayout
     public Vector2 Size { get; }
     public string Text { get; }
 
-    public DirectWriteTextLayout(IDWriteTextLayout dwriteLayout, string text) // Added 'string text' parameter
+    public DirectWriteTextLayout(IDWriteTextLayout dwriteLayout, string text)
     {
         DWriteLayout = dwriteLayout;
         Size = new Vector2(dwriteLayout.Metrics.WidthIncludingTrailingWhitespace, dwriteLayout.Metrics.Height);
-        Text = text; // Assign the provided text
+        Text = text;
     }
 
     public TextHitTestMetrics HitTestTextPosition(int textPosition, bool isTrailingHit)

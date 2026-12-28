@@ -4,17 +4,15 @@ using DirectUI.Drawing;
 
 namespace Bankan;
 
-// --- Board Models ---
 
 public class Task
 {
     public string Id { get; set; } = Guid.NewGuid().ToString();
     public string Text { get; set; } = string.Empty;
 
-    [JsonIgnore] // Don't save the DirectUI.Color struct directly
+    [JsonIgnore]
     public Color Color { get; set; } = DefaultTheme.Accent;
 
-    // Use a helper property for JSON serialization to store color as hex string
     [JsonPropertyName("Color")]
     public string ColorHex
     {
@@ -32,12 +30,12 @@ public class Task
                 }
                 catch
                 {
-                    Color = DefaultTheme.Accent; // Fallback
+                    Color = DefaultTheme.Accent;
                 }
             }
             else
             {
-                Color = DefaultTheme.Accent; // Fallback
+                Color = DefaultTheme.Accent;
             }
         }
     }

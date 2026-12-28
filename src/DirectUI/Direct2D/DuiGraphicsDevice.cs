@@ -18,10 +18,10 @@ public class DuiGraphicsDevice : IDisposable
     public ID3D11Device? D3DDevice { get; private set; }
     public ID3D11DeviceContext? D3DContext { get; private set; }
     public IDXGISwapChain? SwapChain { get; private set; }
-    public ID3D11DepthStencilView? DepthStencilView { get; private set; } // Added
+    public ID3D11DepthStencilView? DepthStencilView { get; private set; }
     public bool IsInitialized { get; private set; } = false;
 
-    private ID3D11Texture2D? _depthStencilBuffer; // Added
+    private ID3D11Texture2D? _depthStencilBuffer;
     private bool _isDisposed = false;
 
     public bool VSync { get; set; } = false;
@@ -34,7 +34,6 @@ public class DuiGraphicsDevice : IDisposable
         Console.WriteLine($"Attempting Graphics Initialization for HWND {hwnd} with size {size}...");
         try
         {
-            // Clean up any previous (potentially invalid) instance resources
             CleanupRenderTarget();
 
             if (D2DFactory is null || DWriteFactory is null)
@@ -80,7 +79,7 @@ public class DuiGraphicsDevice : IDisposable
                 RenderTarget = D2DFactory.CreateDxgiSurfaceRenderTarget(surface, renderTargetProperties);
             }
 
-            CreateDepthStencilView(size); // Create depth buffer
+            CreateDepthStencilView(size);
 
             if (RenderTarget is null) throw new InvalidOperationException("Render target creation returned null unexpectedly.");
 
@@ -93,7 +92,7 @@ public class DuiGraphicsDevice : IDisposable
         catch (Exception ex)
         {
             Console.WriteLine($"Graphics Initialization failed: {ex.Message}");
-            Cleanup(); // Ensures we are in a clean state after failure
+            Cleanup();
             return false;
         }
     }
@@ -102,7 +101,6 @@ public class DuiGraphicsDevice : IDisposable
     {
         if (D3DDevice is null) return;
 
-        // Clean up old resources first
         _depthStencilBuffer?.Dispose();
         DepthStencilView?.Dispose();
 
@@ -131,7 +129,6 @@ public class DuiGraphicsDevice : IDisposable
             Console.WriteLine($"Resizing render target to {newSize}...");
             RenderTarget.Dispose();
 
-            // Also dispose depth resources before resizing
             DepthStencilView?.Dispose();
             _depthStencilBuffer?.Dispose();
 
@@ -143,7 +140,6 @@ public class DuiGraphicsDevice : IDisposable
                 RenderTarget = D2DFactory.CreateDxgiSurfaceRenderTarget(surface, renderTargetProperties);
             }
 
-            // Recreate depth resources with the new size
             CreateDepthStencilView(newSize);
 
             Console.WriteLine("Successfully resized render target.");

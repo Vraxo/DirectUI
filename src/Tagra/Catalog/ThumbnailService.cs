@@ -44,7 +44,6 @@ public class ThumbnailService : IDisposable
             var info = new SKImageInfo(size, size, SKColorType.Rgba8888, SKAlphaType.Premul);
             using var resized = original.Resize(info, SKFilterQuality.Medium);
             using var image = SKImage.FromBitmap(resized);
-            // Encode to PNG as it supports transparency and is widely compatible.
             using var data = image.Encode(SKEncodedImageFormat.Png, 90);
 
             var bytes = data.ToArray();
@@ -54,7 +53,7 @@ public class ThumbnailService : IDisposable
         }
         catch
         {
-            _thumbnailCache[filePath] = null; // Cache failure so we don't retry
+            _thumbnailCache[filePath] = null;
             return null;
         }
     }

@@ -10,10 +10,6 @@ using Daw.Song;
 
 namespace Daw.Audio;
 
-/// <summary>
-/// Provides core DAW functionality for converting a Song to MIDI,
-/// playing it through the internal AudioEngine, and exporting it as a .mid file.
-/// </summary>
 public class MidiEngine : IDisposable
 {
     private readonly AudioEngine _audioEngine;
@@ -27,7 +23,6 @@ public class MidiEngine : IDisposable
         {
             if (_playback is null || !_playback.IsRunning) return 0;
 
-            // For looped playback, we need to add the loop start time back to get the correct timeline position
             if (_currentSong is { IsLoopingEnabled: true } && _currentSong.LoopEndMs > _currentSong.LoopStartMs)
             {
                 long loopRelativeTime = (long)_playback.GetCurrentTime<MetricTimeSpan>().TotalMilliseconds;
@@ -43,32 +38,19 @@ public class MidiEngine : IDisposable
         _audioEngine = audioEngine ?? throw new ArgumentNullException(nameof(audioEngine));
     }
 
-    /// <summary>
-    /// This method should be called every frame to handle non-time-critical updates like audio engine cleanup.
-    /// </summary>
     public void Update()
     {
-        // Clean up any finished voices from the mixer. This is not time-critical.
         _audioEngine.Update();
     }
 
-    /// <summary>
-    /// Converts a Song object into a DryWetMIDI MidiFile object.
-    /// </summary>
-    /// <param name="song">The song to convert.</param>
-    /// <returns>A MidiFile instance representing the song.</returns>
     public MidiFile ConvertToMidiFile(Song song)
     {
         var midiFile = new MidiFile();
-        // --- FIX: Explicitly set the Time Division on the MidiFile object ---
-        // This is crucial for DryWetMidi to correctly interpret the tick values later.
         var timeDivision = new TicksPerQuarterNoteTimeDivision(480);
         midiFile.TimeDivision = timeDivision;
 
         var tempoMap = TempoMap.Create(timeDivision, Tempo.FromBeatsPerMinute(song.Tempo));
 
-        // CRITICAL FIX: The MIDI file must contain a SetTempoEvent for the playback engine to know the correct speed.
-        // We create a "conductor track" for this and other meta-events.
         var conductorTrack = new TrackChunk();
         conductorTrack.Events.Add(new SetTempoEvent(Tempo.FromBeatsPerMinute(song.Tempo).MicrosecondsPerQuarterNote));
         midiFile.Chunks.Add(conductorTrack);
@@ -106,11 +88,6 @@ public class MidiEngine : IDisposable
         return midiFile;
     }
 
-    /// <summary>
-    /// Exports the given song to a standard MIDI (.mid) file.
-    /// </summary>
-    /// <param name="song">The song to export.</param>
-    /// <param name="filePath">The path to save the .mid file.</param>
     public void ExportToMidiFile(Song song, string filePath)
     {
         var midiFile = ConvertToMidiFile(song);
@@ -118,10 +95,6 @@ public class MidiEngine : IDisposable
         Console.WriteLine($"Song successfully exported to '{filePath}'.");
     }
 
-    /// <summary>
-    /// Plays the given song using the internal AudioEngine.
-    /// </summary>
-    /// <param name="song">The song to play.</param>
     public void Play(Song song)
     {
         Stop();
@@ -165,7 +138,6 @@ public class MidiEngine : IDisposable
             }
 
             var loopedMidiFile = new MidiFile(loopedTrackChunk);
-            // The new file also needs its time division set
             loopedMidiFile.TimeDivision = midiFile.TimeDivision;
             playback = loopedMidiFile.GetTimedEvents().Select(e => e.Event).GetPlayback(loopedMidiFile.GetTempoMap());
             playback.Loop = true;

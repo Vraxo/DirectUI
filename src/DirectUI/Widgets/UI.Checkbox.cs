@@ -11,15 +11,12 @@ public static partial class UI
 
         int intId = id.GetHashCode();
 
-        // --- Style and Sizing (UE5 Theme Adjustments) ---
         var boxSize = new Vector2(16, 16);
         var spacing = 5f;
-        // Checkmark is now pure white.
         var checkmarkColor = DirectUI.Drawing.Colors.White;
-        // Background is a specific dark grey.
-        var normalFillColor = new Color4(43 / 255f, 45 / 255f, 47 / 255f, 1.0f); // #2B2D2F
+        var normalFillColor = new Color4(43 / 255f, 45 / 255f, 47 / 255f, 1.0f);
         var textColor = disabled ? DefaultTheme.DisabledText : DefaultTheme.Text;
-        var textStyle = new ButtonStyle { FontColor = textColor }; // Use ButtonStyle for font properties.
+        var textStyle = new ButtonStyle { FontColor = textColor };
 
         var labelSize = string.IsNullOrEmpty(label) ? Vector2.Zero : Context.TextService.MeasureText(label, textStyle);
 
@@ -32,7 +29,6 @@ public static partial class UI
 
         var drawPos = Context.Layout.GetCurrentPosition();
 
-        // New: Automatically adjust vertical position for HBox alignment
         if (Context.Layout.IsInLayoutContainer() && Context.Layout.PeekContainer() is HBoxContainerState hbox)
         {
             if (hbox.VerticalAlignment != VAlignment.Top && hbox.FixedRowHeight.HasValue)
@@ -53,14 +49,12 @@ public static partial class UI
 
         var widgetBounds = new Rect(drawPos.X, drawPos.Y, totalSize.X, totalSize.Y);
 
-        // --- Culling ---
         if (!Context.Layout.IsRectVisible(widgetBounds))
         {
             Context.Layout.AdvanceLayout(totalSize);
             return false;
         }
 
-        // --- Interaction ---
         bool clicked = false;
         var input = Context.InputState;
         bool isHovering = !disabled && widgetBounds.Contains(input.MousePosition);
@@ -77,14 +71,10 @@ public static partial class UI
             State.SetFocus(intId);
         }
 
-        // --- Drawing ---
         var renderer = Context.Renderer;
-        // This calculation centers the box inside the widget's total height.
-        // The small vertical adjustment has been removed to allow for proper alignment within parent containers.
         float boxY = drawPos.Y + (totalSize.Y - boxSize.Y) / 2;
         var boxRect = new Rect(drawPos.X, boxY, boxSize.X, boxSize.Y);
 
-        // Draw the box frame
         var boxStyle = new BoxStyle();
         if (disabled)
         {
@@ -98,7 +88,6 @@ public static partial class UI
         }
         else
         {
-            // Use the specified dark grey for the normal background.
             boxStyle.FillColor = normalFillColor;
             boxStyle.BorderColor = DefaultTheme.NormalBorder;
         }
@@ -112,11 +101,8 @@ public static partial class UI
 
         renderer.DrawBox(boxRect, boxStyle);
 
-        // Draw the checkmark if checked
         if (isChecked)
         {
-            // The checkmarkColor variable was changed above to pure white.
-            // A simple checkmark drawn as two lines
             float pad = boxSize.X * 0.25f;
             var p1 = new Vector2(boxRect.Left + pad, boxRect.Top + boxSize.Y * 0.5f);
             var p2 = new Vector2(boxRect.Left + boxSize.X * 0.45f, boxRect.Bottom - pad);
@@ -125,7 +111,6 @@ public static partial class UI
             renderer.DrawLine(p2, p3, checkmarkColor, 2.0f);
         }
 
-        // Draw the label
         if (!string.IsNullOrEmpty(label))
         {
             var labelPos = new Vector2(boxRect.Right + spacing, drawPos.Y);

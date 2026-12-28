@@ -1,5 +1,4 @@
-﻿// SharedGraphicsResources.cs
-using SharpGen.Runtime;
+﻿using SharpGen.Runtime;
 using Vortice.Direct2D1;
 using Vortice.DirectWrite;
 using D2D = Vortice.Direct2D1;
@@ -7,10 +6,6 @@ using DW = Vortice.DirectWrite;
 
 namespace DirectUI.Backends.Direct2D;
 
-/// <summary>
-/// Manages graphics resources that are shared across the entire application,
-/// such as the main Direct2D and DirectWrite factories.
-/// </summary>
 internal static class SharedGraphicsResources
 {
     public static ID2D1Factory1? D2DFactory { get; private set; }
@@ -18,9 +13,6 @@ internal static class SharedGraphicsResources
 
     private static bool s_isInitialized = false;
 
-    /// <summary>
-    /// Initializes the shared factories. Should be called once at application startup.
-    /// </summary>
     public static void Initialize()
     {
         if (s_isInitialized) return;
@@ -46,9 +38,6 @@ internal static class SharedGraphicsResources
         }
     }
 
-    /// <summary>
-    /// Disposes of the shared factories. Should be called once when the application is closing.
-    /// </summary>
     public static void Cleanup()
     {
         if (!s_isInitialized) return;

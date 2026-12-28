@@ -1,5 +1,4 @@
-﻿// Widgets/LineEdit.cs
-using DirectUI.Core;
+﻿using DirectUI.Core;
 using System.Globalization;
 using System.Numerics;
 using System.Text;
@@ -63,7 +62,6 @@ internal class InputText
         finalTheme.UpdateCurrentStyle(isHovering, isPressed, disabled, isFocused);
         var currentStyle = finalTheme.Current;
 
-        // --- Mouse Input for Selection and Caret ---
         if (isPressed && input.IsLeftMouseDown && input.MousePosition != input.PreviousMousePosition)
         {
             int newCaretPos = GetCaretPositionFromMouse(input.MousePosition, text, state, isPassword, passwordChar, currentStyle, bounds, textMargin, textService);
@@ -99,13 +97,11 @@ internal class InputText
             uiState.ClearActivePress(intId);
         }
 
-        // --- Keyboard Input Processing ---
         if (isFocused && !disabled)
         {
             (textChanged, enterPressed) = ProcessInput(ref text, state, size, maxLength, textMargin, input);
         }
 
-        // --- Drawing ---
         renderer.DrawBox(bounds, finalTheme.Current);
 
         Rect contentRect = new Rect(
@@ -132,7 +128,6 @@ internal class InputText
             textToDraw = isPassword ? new string(passwordChar, text.Length) : text;
             styleToDraw = finalTheme.Current;
 
-            // DEBUG: Log what we're about to draw
             if (input.TypedCharacters.Any() && !isPassword)
             {
                 DebugStringInfo("Text to draw: " + textToDraw);
@@ -167,7 +162,6 @@ internal class InputText
             string grapheme = si.SubstringByTextElements(i, 1);
             debug.AppendLine($"  Grapheme {i}: '{grapheme}' (Char length: {grapheme.Length})");
 
-            // Show individual codepoints
             var runes = grapheme.EnumerateRunes();
             int runeIndex = 0;
             foreach (Rune rune in runes)
@@ -177,7 +171,6 @@ internal class InputText
             }
         }
 
-        // Also show raw bytes for debugging
         byte[] utf8Bytes = Encoding.UTF8.GetBytes(text);
         debug.AppendLine($"UTF-8 Bytes: {BitConverter.ToString(utf8Bytes)}");
 
@@ -247,7 +240,6 @@ internal class InputText
                 char c = chars[i];
                 debug.AppendLine($"Char {i}: '{c}' (U+{(ushort)c:X4}) - High: {char.IsHighSurrogate(c)}, Low: {char.IsLowSurrogate(c)}");
 
-                // Check if this could be a corrupted emoji
                 if (c >= '\uE000' && c <= '\uF8FF')
                 {
                     int possibleEmojiCode = c + 0x1000;
@@ -257,12 +249,10 @@ internal class InputText
 
             System.Diagnostics.Debug.WriteLine(debug.ToString());
 
-            // Apply PUA correction to each character
             string typedString = string.Concat(chars.Select(c => CorrectPuaCharacter(c)));
 
             System.Diagnostics.Debug.WriteLine($"After PUA correction: '{typedString}' (Length: {typedString.Length})");
 
-            // Now process this as graphemes
             StringInfo si = new StringInfo(typedString);
             for (int i = 0; i < si.LengthInTextElements; i++)
             {
@@ -530,7 +520,6 @@ internal class InputText
         const float yOffsetCorrection = -1.5f;
         Vector2 drawOrigin = new Vector2(contentTopLeft.X - state.ScrollPixelOffset, contentTopLeft.Y + yOffsetCorrection);
 
-        // Use the original style for rendering
         renderer.DrawText(drawOrigin, fullText, style,
             new Alignment(HAlignment.Left, VAlignment.Center),
             new Vector2(float.MaxValue, size.Y), style.FontColor);
@@ -625,12 +614,11 @@ internal class InputText
 
             debug.AppendLine($"Char {i}: '{c}' (U+{(ushort)c:X4}) - High: {isHigh}, Low: {isLow}");
 
-            // Check for complete surrogate pair
             if (isHigh && i + 1 < chars.Length && char.IsLowSurrogate(chars[i + 1]))
             {
                 int codePoint = char.ConvertToUtf32(c, chars[i + 1]);
                 debug.AppendLine($"  >>> SURROGATE PAIR: U+{codePoint:X4} '{char.ConvertFromUtf32(codePoint)}'");
-                i++; // Skip low surrogate
+                i++;
             }
             else if (isHigh || isLow)
             {
@@ -645,16 +633,14 @@ internal class InputText
 
     private string CorrectPuaCharacter(char c)
     {
-        // If it's in the Private Use Area (U+E000 to U+F8FF)
         if (c >= '\uE000' && c <= '\uF8FF')
         {
-            // Try all common offsets that might map PUA to emoji
             int[] offsetsToTry = {
-            0x1000,    // Pattern we saw with 😀, 🧠
-            0x1F000 - 0xF000, // Pattern for 💪 (0xF4AA -> 0x1F4AA)
-            0x10000,   // Some might need larger offset
-            0x11000,   // Try various offsets
-            0xE000     // Another common offset
+            0x1000,
+            0x1F000 - 0xF000,
+            0x10000,
+            0x11000,
+            0xE000
         };
 
             foreach (int offset in offsetsToTry)
@@ -670,7 +656,6 @@ internal class InputText
                     }
                     catch
                     {
-                        // Continue to next offset
                     }
                 }
             }
@@ -678,48 +663,42 @@ internal class InputText
             System.Diagnostics.Debug.WriteLine($"No emoji correction found for PUA: U+{(ushort)c:X4}");
         }
 
-        // Keep variation selectors and other special characters
         return c switch
         {
-            '\uFE0F' => "\uFE0F", // Variation Selector-16
-            '\uFE0E' => "\uFE0E", // Variation Selector-15
+            '\uFE0F' => "\uFE0F",
+            '\uFE0E' => "\uFE0E",
             _ => c.ToString()
         };
     }
 
     private bool IsValidEmojiCodePoint(int codePoint)
     {
-        // Check if this code point falls within known emoji blocks
-        return (codePoint >= 0x1F000 && codePoint <= 0x1FFFF) ||    // Supplemental Symbols and Pictographs
-               (codePoint >= 0x1F600 && codePoint <= 0x1F64F) ||    // Emoticons
-               (codePoint >= 0x1F300 && codePoint <= 0x1F5FF) ||    // Miscellaneous Symbols and Pictographs
-               (codePoint >= 0x1F680 && codePoint <= 0x1F6FF) ||    // Transport and Map Symbols
-               (codePoint >= 0x1F900 && codePoint <= 0x1F9FF) ||    // Supplemental Symbols and Pictographs
-               (codePoint >= 0x1FA70 && codePoint <= 0x1FAFF) ||    // Symbols and Pictographs Extended-A
-               (codePoint >= 0x2600 && codePoint <= 0x26FF) ||      // Miscellaneous Symbols
-               (codePoint >= 0x2700 && codePoint <= 0x27BF) ||      // Dingbats
-               (codePoint >= 0x2300 && codePoint <= 0x23FF);        // Miscellaneous Technical
+        return (codePoint >= 0x1F000 && codePoint <= 0x1FFFF) ||
+               (codePoint >= 0x1F600 && codePoint <= 0x1F64F) ||
+               (codePoint >= 0x1F300 && codePoint <= 0x1F5FF) ||
+               (codePoint >= 0x1F680 && codePoint <= 0x1F6FF) ||
+               (codePoint >= 0x1F900 && codePoint <= 0x1F9FF) ||
+               (codePoint >= 0x1FA70 && codePoint <= 0x1FAFF) ||
+               (codePoint >= 0x2600 && codePoint <= 0x26FF) ||
+               (codePoint >= 0x2700 && codePoint <= 0x27BF) ||
+               (codePoint >= 0x2300 && codePoint <= 0x23FF);
     }
 
     private bool IsLikelyCorruptedEmoji(char puaChar, int possibleEmojiCode)
     {
-        // Only convert if the PUA character is in the range we've actually seen corrupted
-        // This is based on our debugging - we've seen F600-F9FF range get corrupted
         bool isInCorruptedRange = puaChar >= '\uF300' && puaChar <= '\uF9FF';
 
-        // And the result should be in emoji ranges
-        bool isInEmojiRange = (possibleEmojiCode >= 0x1F300 && possibleEmojiCode <= 0x1F5FF) ||  // Misc Symbols & Pictographs
-                              (possibleEmojiCode >= 0x1F600 && possibleEmojiCode <= 0x1F64F) ||  // Emoticons
-                              (possibleEmojiCode >= 0x1F680 && possibleEmojiCode <= 0x1F6FF) ||  // Transport & Map
-                              (possibleEmojiCode >= 0x1F900 && possibleEmojiCode <= 0x1F9FF) ||  // Supplemental Symbols
-                              (possibleEmojiCode >= 0x1FA70 && possibleEmojiCode <= 0x1FAFF);    // Extended-A
+        bool isInEmojiRange = (possibleEmojiCode >= 0x1F300 && possibleEmojiCode <= 0x1F5FF) ||
+                              (possibleEmojiCode >= 0x1F600 && possibleEmojiCode <= 0x1F64F) ||
+                              (possibleEmojiCode >= 0x1F680 && possibleEmojiCode <= 0x1F6FF) ||
+                              (possibleEmojiCode >= 0x1F900 && possibleEmojiCode <= 0x1F9FF) ||
+                              (possibleEmojiCode >= 0x1FA70 && possibleEmojiCode <= 0x1FAFF);
 
         return isInCorruptedRange && isInEmojiRange;
     }
 
     private string AttemptAutoCorrection(char c)
     {
-        // Try multiple common patterns for PUA to emoji mapping
         int[] offsetsToTry = { 0x1000, 0x10000, 0xF000 };
 
         foreach (int offset in offsetsToTry)
@@ -735,12 +714,10 @@ internal class InputText
                 }
                 catch
                 {
-                    // Continue to next offset
                 }
             }
         }
 
-        // If no pattern worked, return the original character
         System.Diagnostics.Debug.WriteLine($"No correction found for PUA: U+{(ushort)c:X4}");
         return c.ToString();
     }

@@ -1,5 +1,4 @@
-﻿// Entire file content here
-using DirectUI.Animation;
+﻿using DirectUI.Animation;
 using System.Numerics;
 using Vortice.Mathematics;
 
@@ -9,10 +8,6 @@ public enum ClickResult { None, Click, DoubleClick }
 
 public static partial class UI
 {
-    /// <summary>
-    /// The core, stateless primitive for drawing and interacting with a button.
-    /// This is the single source of truth for all button-like controls.
-    /// </summary>
     public static ClickResult DrawButtonPrimitive(
         int id,
         Vortice.Mathematics.Rect bounds,
@@ -37,16 +32,12 @@ public static partial class UI
         var input = context.InputState;
 
         ClickResult clickResult = ClickResult.None;
-        renderBounds = bounds; // Initialize out parameter
+        renderBounds = bounds;
 
-        // --- State Calculation ---
         bool isFocused = !disabled && state.FocusedElementId == id;
         bool isHovering = !disabled && bounds.Width > 0 && bounds.Height > 0 && bounds.Contains(input.MousePosition.X, input.MousePosition.Y);
         if (isHovering)
         {
-            // A widget is only truly hovered if the mouse is within its bounds
-            // AND within the current layout clip rect. This prevents interaction
-            // with elements that are drawn outside their container's clipped area.
             var currentClip = context.Layout.GetCurrentClipRect();
             if (!currentClip.Contains(input.MousePosition.X, input.MousePosition.Y))
             {
@@ -58,7 +49,6 @@ public static partial class UI
             state.SetPotentialInputTarget(id);
         }
 
-        // --- Click Detection ---
         bool isPressed = state.ActivelyPressedElementId == id;
 
         bool primaryActionPressedThisFrame = (clickBehavior is DirectUI.Button.ClickBehavior.Left or DirectUI.Button.ClickBehavior.Both) && input.WasLeftMousePressedThisFrame;
@@ -70,12 +60,10 @@ public static partial class UI
         bool anyActionHeld = primaryActionHeld || secondaryActionHeld;
 
 
-        // Handle MOUSE UP
         if (!anyActionHeld && isPressed)
         {
             if (isHovering && clickMode == DirectUI.Button.ActionMode.Release)
             {
-                // A click happens on release IF this button was the one that initially captured the input.
                 if (state.InputCaptorId == id)
                 {
                     clickResult = state.RegisterClick(id);
@@ -85,36 +73,24 @@ public static partial class UI
             isPressed = false;
         }
 
-        // Handle MOUSE DOWN
         if (anyActionPressedThisFrame && isHovering && state.PotentialInputTargetId == id && !state.DragInProgressFromPreviousFrame)
         {
-            // Any button, regardless of mode, registers its intent to be clicked.
             state.ClickCaptureServer.RequestCapture(id, layer);
-            // It also tries to become the "active" element for immediate visual feedback.
             if (state.TrySetActivePress(id, layer))
             {
                 state.SetFocus(id);
             }
         }
 
-        // For 'Press' mode, the click is triggered if this button was the winner from the *previous* frame's resolution,
-        // AND it is still the element that has captured input (i.e., no higher layer element has stolen the press).
         if (clickMode == DirectUI.Button.ActionMode.Press && state.PressActionWinnerId == id && state.InputCaptorId == id)
         {
             clickResult = state.RegisterClick(id);
         }
 
-        // --- Style Resolution ---
-        // Re-check `isPressed` for correct visual state, as it might have changed above.
         isPressed = state.ActivelyPressedElementId == id;
         ButtonStyle targetStyle = ResolveButtonStylePrimitive(theme, isHovering, isPressed, disabled, isFocused, isActive);
         Vector2 animatedScale = targetStyle.Scale;
 
-        // --- Animation Resolution ---
-        // Hierarchy of animation preference:
-        // 1. Explicitly passed 'animation' parameter.
-        // 2. Animation defined on the target style state (e.g., Hover style).
-        // 3. Animation defined on the parent ButtonStylePack.
         AnimationInfo? finalAnimation = animation ?? targetStyle.Animation ?? theme.Animation;
 
 
@@ -142,7 +118,6 @@ public static partial class UI
         }
 
 
-        // Create a physical style for rendering with scaled properties.
         var renderStyle = new ButtonStyle(animatedStyle)
         {
             FontSize = animatedStyle.FontSize * scale,
@@ -152,10 +127,8 @@ public static partial class UI
             BorderLengthLeft = animatedStyle.BorderLengthLeft * scale
         };
 
-        // --- Drawing ---
         if (bounds.Width > 0 && bounds.Height > 0)
         {
-            // Calculate visual bounds based on animated scale, centered within the layout bounds.
             Vector2 center = new Vector2(bounds.X + bounds.Width / 2f, bounds.Y + bounds.Height / 2f);
             float renderWidth = bounds.Width * animatedScale.X;
             float renderHeight = bounds.Height * animatedScale.Y;
@@ -166,26 +139,19 @@ public static partial class UI
                 renderHeight
             );
 
-            // Draw Background using the style with scaled border lengths and the animated render bounds.
             renderer.DrawBox(renderBounds, renderStyle);
 
-            // Draw Text using the style with scaled font size and the animated render bounds.
             DrawTextPrimitive(renderBounds, text, renderStyle, textAlignment, textMargin);
         }
 
         return clickResult;
     }
 
-    /// <summary>
-    /// Resolves the final ButtonStyle for the current frame by applying interaction state and style stack overrides.
-    /// </summary>
     internal static ButtonStyle ResolveButtonStylePrimitive(ButtonStylePack theme, bool isHovering, bool isPressed, bool isDisabled, bool isFocused, bool isActive)
     {
-        // Determine base style from interaction state
         theme.UpdateCurrentStyle(isHovering, isPressed, isDisabled, isFocused, isActive);
         ButtonStyle baseStyle = theme.Current;
 
-        // Create a temporary, modifiable copy for this frame to apply style stack overrides
         var finalStyle = new ButtonStyle
         {
             FillColor = baseStyle.FillColor,
@@ -202,10 +168,9 @@ public static partial class UI
             FontStyle = baseStyle.FontStyle,
             FontStretch = baseStyle.FontStretch,
             Scale = baseStyle.Scale,
-            Animation = baseStyle.Animation // Copy animation info
+            Animation = baseStyle.Animation
         };
 
-        // Override with values from the style stack if they exist
         if (isDisabled)
         {
             finalStyle.FillColor = GetStyleColor(StyleColor.ButtonDisabled, finalStyle.FillColor);
@@ -217,16 +182,16 @@ public static partial class UI
             finalStyle.FillColor = GetStyleColor(StyleColor.ButtonPressed, finalStyle.FillColor);
             finalStyle.BorderColor = GetStyleColor(StyleColor.BorderPressed, finalStyle.BorderColor);
         }
-        else if (isHovering && !isActive) // Don't apply button hover if it's an active tab/button
+        else if (isHovering && !isActive)
         {
             finalStyle.FillColor = GetStyleColor(StyleColor.ButtonHovered, finalStyle.FillColor);
             finalStyle.BorderColor = GetStyleColor(StyleColor.BorderHovered, finalStyle.BorderColor);
         }
-        else if (isFocused && !isActive) // Don't apply focus border if it's an active tab/button
+        else if (isFocused && !isActive)
         {
             finalStyle.BorderColor = GetStyleColor(StyleColor.BorderFocused, finalStyle.BorderColor);
         }
-        else if (!isActive) // Normal
+        else if (!isActive)
         {
             finalStyle.FillColor = GetStyleColor(StyleColor.Button, finalStyle.FillColor);
             finalStyle.BorderColor = GetStyleColor(StyleColor.Border, finalStyle.BorderColor);
@@ -243,9 +208,6 @@ public static partial class UI
         return finalStyle;
     }
 
-    /// <summary>
-    /// The single, unified primitive for drawing cached text within a bounding box.
-    /// </summary>
     public static void DrawTextPrimitive(
         Vortice.Mathematics.Rect bounds,
         string text,
@@ -260,8 +222,6 @@ public static partial class UI
         Vector2 drawOrigin = bounds.TopLeft;
         Vector2 maxSize = new Vector2(bounds.Width, bounds.Height);
 
-        // Adjust the layout box based on alignment to respect the margin.
-        // This creates an inner padded rectangle for the text to be aligned within.
         switch (textAlignment.Horizontal)
         {
             case HAlignment.Left:
@@ -292,7 +252,6 @@ public static partial class UI
                 break;
         }
 
-        // The renderer receives the adjusted origin and max size to perform alignment within the padded area.
         renderer.DrawText(drawOrigin, text, style, textAlignment, maxSize, style.FontColor);
     }
 }

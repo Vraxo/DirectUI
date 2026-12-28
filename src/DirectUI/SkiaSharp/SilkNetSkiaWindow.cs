@@ -13,7 +13,7 @@ namespace DirectUI.Backends.SkiaSharp;
 
 public class SilkNetSkiaWindow : IDisposable
 {
-    private char _highSurrogate = '\0'; // For handling UTF-16 surrogate pairs
+    private char _highSurrogate = '\0';
 
     private readonly SilkNetWindowHost _owner;
     private readonly bool _isModal;
@@ -29,7 +29,7 @@ public class SilkNetSkiaWindow : IDisposable
     private GRBackendRenderTarget? _renderTarget;
     private IInputContext? _inputContext;
     private bool _isDisposed;
-    private bool _isCtrlDown; // For zoom
+    private bool _isCtrlDown;
     private float _initialScale = 1.0f;
 
     public IntPtr Handle => IWindow.Native.Win32?.Hwnd ?? IntPtr.Zero;
@@ -55,7 +55,6 @@ public class SilkNetSkiaWindow : IDisposable
 
         var options = WindowOptions.Default;
 
-        // 1) constructor-time hint
         if (_initialPosition.HasValue)
             options.Position = _initialPosition.Value;
 
@@ -72,7 +71,6 @@ public class SilkNetSkiaWindow : IDisposable
             ? WindowBorder.Fixed
             : WindowBorder.Resizable;
 
-        // keep hidden until we’re fully configured
         options.IsVisible = false;
 
         if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000))
@@ -85,7 +83,7 @@ public class SilkNetSkiaWindow : IDisposable
     {
         if (IWindow is null) return false;
 
-        _initialScale = initialScale; // Store the scale for the OnLoad event.
+        _initialScale = initialScale;
         IWindow.Load += () => OnLoad(uiDrawCallback, backgroundColor);
         IWindow.Closing += OnClose;
         IWindow.Resize += OnResize;
@@ -95,7 +93,6 @@ public class SilkNetSkiaWindow : IDisposable
 
     private void OnLoad(Action<UIContext> uiDrawCallback, Color4 backgroundColor)
     {
-        // 3) final reposition safe-guard
         if (_initialPosition.HasValue)
             IWindow.Position = _initialPosition.Value;
 
@@ -116,11 +113,10 @@ public class SilkNetSkiaWindow : IDisposable
         var glInterface = GRGlInterface.Create();
         _grContext = GRContext.CreateGl(glInterface);
 
-        // build the initial Skia surface
         OnResize(IWindow.Size);
 
         AppEngine = new AppEngine(uiDrawCallback, finalBg);
-        AppEngine.UIScale = _initialScale; // Apply the stored scale here.
+        AppEngine.UIScale = _initialScale;
         _textService = new SilkNetTextService();
         _renderer = new SilkNetRenderer(_textService);
         AppEngine.Initialize(_textService, _renderer);
@@ -191,15 +187,8 @@ public class SilkNetSkiaWindow : IDisposable
             SKColorType.Rgba8888
         );
 
-        // This is the fix: Clear all cached text resources.
-        // The cached resources (like SKTypeface) can hold onto metrics related to the old
-        // window size/DPI. Clearing them ensures they are recreated with correct,
-        // up-to-date metrics on the next frame, fixing caret measurement issues.
         _textService?.Cleanup();
 
-        // --- THE FIX ---
-        // By calling Render() here, we force a redraw and buffer swap
-        // within the OS's modal resize loop, creating the live effect.
         Render();
     }
 
@@ -271,30 +260,25 @@ public class SilkNetSkiaWindow : IDisposable
     }
     private void OnKeyChar(IKeyboard kb, char c)
     {
-        // Handle UTF-16 surrogate pairs for emojis outside BMP
         if (char.IsHighSurrogate(c))
         {
             _highSurrogate = c;
-            return; // Wait for the low surrogate
+            return;
         }
         else if (char.IsLowSurrogate(c) && _highSurrogate != '\0')
         {
-            // We have a complete surrogate pair - use the STRING version
             string emoji = new string(new[] { _highSurrogate, c });
-            Input.AddCharacterInput(emoji); // This will call your string version
+            Input.AddCharacterInput(emoji);
             _highSurrogate = '\0';
         }
         else if (_highSurrogate != '\0')
         {
-            // We had a high surrogate but didn't get a low surrogate - something went wrong
-            // Add the high surrogate as a regular character and reset
-            Input.AddCharacterInput(_highSurrogate); // This will call your char version
+            Input.AddCharacterInput(_highSurrogate);
             _highSurrogate = '\0';
         }
         else
         {
-            // Regular character (not part of a surrogate pair)
-            Input.AddCharacterInput(c); // This will call your char version
+            Input.AddCharacterInput(c);
         }
         AppEngine.MarkDirty();
     }
@@ -331,7 +315,6 @@ public class SilkNetSkiaWindow : IDisposable
         AppEngine.MarkDirty();
     }
 
-    // full MapKey/MapMouseButton omitted for brevity—you keep yours here unchanged
 
     #endregion
 
@@ -353,11 +336,7 @@ public class SilkNetSkiaWindow : IDisposable
         GC.SuppressFinalize(this);
     }
 
-    // inside SilkNetSkiaWindow class, below your OnMouseWheel handler:
 
-    /// <summary>
-    /// Maps a Silk.NET key into your DirectUI.Input.Keys enum.
-    /// </summary>
     private static Keys MapKey(Key key) => key switch
     {
         Key.Space => Keys.Space,
@@ -447,9 +426,6 @@ public class SilkNetSkiaWindow : IDisposable
         _ => Keys.Unknown,
     };
 
-    /// <summary>
-    /// Maps a Silk.NET mouse button into your DirectUI.MouseButton enum.
-    /// </summary>
     private static DirectUI.MouseButton MapMouseButton(Silk.NET.Input.MouseButton button) => button switch
     {
         Silk.NET.Input.MouseButton.Left => DirectUI.MouseButton.Left,

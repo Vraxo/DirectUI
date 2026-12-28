@@ -1,5 +1,4 @@
-// DirectUI/RaylibWindowHost.cs
-using DirectUI.Core; // For IWindowHost, IModalWindowService
+using DirectUI.Core;
 using DirectUI.Drawing;
 using DirectUI.Input;
 using Raylib_cs;
@@ -8,9 +7,6 @@ using SizeI = Vortice.Mathematics.SizeI;
 
 namespace DirectUI.Backends.Raylib;
 
-/// <summary>
-/// A concrete implementation of <see cref="IWindowHost"/> for the Raylib backend.
-/// </summary>
 public class RaylibWindowHost : IWindowHost
 {
     private readonly string _title;
@@ -58,7 +54,6 @@ public class RaylibWindowHost : IWindowHost
             _renderer = new DirectUI.Backends.RaylibRenderer();
             _textService = new DirectUI.Backends.RaylibTextService();
 
-            // Raylib-specific font initialization and registration
             FontManager.Initialize();
             FontManager.RegisterFontVariant("Segoe UI", Vortice.DirectWrite.FontWeight.Normal, "C:/Windows/Fonts/segoeui.ttf");
             FontManager.RegisterFontVariant("Segoe UI", Vortice.DirectWrite.FontWeight.SemiBold, "C:/Windows/Fonts/seguisb.ttf");
@@ -71,7 +66,7 @@ public class RaylibWindowHost : IWindowHost
         catch (Exception ex)
         {
             Console.WriteLine($"Failed to initialize RaylibWindowHost: {ex.Message}");
-            Cleanup(); // Ensure partial initialization is cleaned up
+            Cleanup();
             return false;
         }
     }
@@ -82,29 +77,23 @@ public class RaylibWindowHost : IWindowHost
         {
             if (_appEngine is null) continue;
 
-            // --- Zoom Logic ---
             bool isCtrlDown = Raylib.IsKeyDown(KeyboardKey.LeftControl) || Raylib.IsKeyDown(KeyboardKey.RightControl);
             float wheelMove = Raylib.GetMouseWheelMove();
             if (isCtrlDown && wheelMove != 0)
             {
                 float scaleDelta = wheelMove * 0.1f;
                 _appEngine.UIScale = Math.Clamp(_appEngine.UIScale + scaleDelta, 0.5f, 3.0f);
-                // Consume the scroll event by not passing it to the InputManager.
-                // We still need to process other inputs, so we create a temporary manager.
                 var tempInput = new InputManager();
                 tempInput.ProcessRaylibInput();
-                // Manually add the scroll delta we are ignoring
                 tempInput.AddMouseWheelDelta(-wheelMove);
                 _appEngine.Input.ProcessRaylibInput();
             }
             else
             {
-                // If not zooming, process input normally
                 _appEngine.Input.ProcessRaylibInput();
             }
 
 
-            // Begin drawing
             Raylib.BeginDrawing();
             Raylib.ClearBackground(new Raylib_cs.Color(
                 (byte)(_backgroundColor.R * 255),
@@ -113,13 +102,11 @@ public class RaylibWindowHost : IWindowHost
                 (byte)(_backgroundColor.A * 255)
             ));
 
-            // Update and render the UI through the AppEngine
             if (_renderer is not null && _textService is not null)
             {
                 _appEngine.UpdateAndRender(_renderer, _textService);
             }
 
-            // End drawing
             Raylib.EndDrawing();
         }
     }
@@ -129,9 +116,9 @@ public class RaylibWindowHost : IWindowHost
         if (_isDisposed) return;
         Console.WriteLine("RaylibWindowHost cleaning up its resources...");
         _appEngine?.Cleanup();
-        (_renderer as DirectUI.Backends.RaylibRenderer)?.Cleanup(); // Explicit cast for Cleanup
-        (_textService as DirectUI.Backends.RaylibTextService)?.Cleanup(); // Explicit cast for Cleanup
-        FontManager.UnloadAll(); // Unload all Raylib fonts
+        (_renderer as DirectUI.Backends.RaylibRenderer)?.Cleanup();
+        (_textService as DirectUI.Backends.RaylibTextService)?.Cleanup();
+        FontManager.UnloadAll();
 
         if (Raylib.IsWindowReady())
         {
@@ -161,12 +148,11 @@ public class RaylibWindowHost : IWindowHost
         public void OpenModalWindow(string title, int width, int height, Action<UIContext> drawCallback, Action<int>? onClosedCallback = null)
         {
             Console.WriteLine($"Modal window '{title}' requested but not supported in Raylib backend.");
-            onClosedCallback?.Invoke(-1); // Immediately report as closed/failed
+            onClosedCallback?.Invoke(-1);
         }
 
         public void CloseModalWindow(int resultCode = 0)
         {
-            // Do nothing as no modal windows are opened.
         }
     }
 }

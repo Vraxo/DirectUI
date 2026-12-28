@@ -35,34 +35,27 @@ public class MenuBar
 
         if (UI.Button("menu_file", "File", new Vector2(50, MenuBarHeight), theme: menuButtonTheme))
         {
-            // TODO: Open File Menu
         }
 
-        // --- Edit Button & Dropdown Logic ---
         int editMenuButtonId = "menu_edit".GetHashCode();
         var editButtonPos = UI.Context.Layout.GetCurrentPosition();
 
         if (UI.Button("menu_edit", "Edit", new Vector2(50, MenuBarHeight), theme: menuButtonTheme))
         {
-            // If the popup is already open for this button, clicking again closes it.
             if (state.IsPopupOpen && state.ActivePopupId == editMenuButtonId)
             {
                 state.ClearActivePopup();
             }
             else
             {
-                state.ClearActivePopup(); // Close any other popups first
+                state.ClearActivePopup();
 
-                // Define popup properties (using logical units)
                 var popupPos = new Vector2(editButtonPos.X, editButtonPos.Y + MenuBarHeight);
                 var popupSize = new Vector2(150, 60);
-                // The bounds for click-away detection must be in physical units.
                 var popupBoundsPhysical = new Rect(popupPos.X * context.UIScale, popupPos.Y * context.UIScale, popupSize.X * context.UIScale, popupSize.Y * context.UIScale);
 
-                // Define the drawing logic for the popup
                 Action<UIContext> drawCallback = (ctx) =>
                 {
-                    // Calculate physical bounds inside the callback to use the correct context
                     var scaledPopupBounds = new Rect(popupPos.X * ctx.UIScale, popupPos.Y * ctx.UIScale, popupSize.X * ctx.UIScale, popupSize.Y * ctx.UIScale);
 
                     var popupStyle = new BoxStyle { FillColor = new(60, 60, 60, 255), BorderColor = new(80, 80, 80, 255), BorderLength = 1f, Roundness = 0f };

@@ -1,5 +1,4 @@
-﻿// DirectUI/Source/Styling/StyleManager.cs
-using DirectUI.Animation;
+﻿using DirectUI.Animation;
 using DirectUI.Drawing;
 using System.Numerics;
 using YamlDotNet.Serialization;
@@ -47,12 +46,10 @@ public static class StyleManager
         {
             if (style is T typedStyle)
             {
-                // Return a copy to prevent modification of the cached master style.
                 if (typedStyle is ButtonStylePack bsp)
                 {
                     return new ButtonStylePack(bsp) as T ?? new T();
                 }
-                // Add other copy-constructible style types here in the future
                 return typedStyle;
             }
         }
@@ -64,7 +61,6 @@ public static class StyleManager
     {
         var pack = new ButtonStylePack();
 
-        // Apply pack-level properties to all styles first
         if (yamlPack.Roundness.HasValue) pack.Roundness = yamlPack.Roundness.Value;
         if (yamlPack.BorderLength.HasValue) pack.BorderLength = yamlPack.BorderLength.Value;
         if (yamlPack.FontName is not null) pack.FontName = yamlPack.FontName;
@@ -73,7 +69,6 @@ public static class StyleManager
         if (yamlPack.FontStyle.HasValue) pack.FontStyle = yamlPack.FontStyle.Value;
         if (yamlPack.FontStretch.HasValue) pack.FontStretch = yamlPack.FontStretch.Value;
 
-        // Apply global animation info (acts as a fallback)
         if (yamlPack.Animation is not null)
         {
             pack.Animation = new AnimationInfo(
@@ -82,7 +77,6 @@ public static class StyleManager
             );
         }
 
-        // Apply specific style overrides, including per-state animations
         ApplyYamlStyle(pack.Normal, yamlPack.Normal);
         ApplyYamlStyle(pack.Hover, yamlPack.Hover);
         ApplyYamlStyle(pack.Pressed, yamlPack.Pressed);
@@ -98,7 +92,6 @@ public static class StyleManager
     {
         if (source is null) return;
 
-        // BoxStyle properties
         if (source.Roundness.HasValue) target.Roundness = source.Roundness.Value;
         if (source.FillColor is not null) target.FillColor = ParseColor(source.FillColor);
         if (source.BorderColor is not null) target.BorderColor = ParseColor(source.BorderColor);
@@ -108,7 +101,6 @@ public static class StyleManager
         if (source.BorderLengthBottom.HasValue) target.BorderLengthBottom = source.BorderLengthBottom.Value;
         if (source.BorderLengthLeft.HasValue) target.BorderLengthLeft = source.BorderLengthLeft.Value;
 
-        // ButtonStyle properties
         if (source.FontColor is not null) target.FontColor = ParseColor(source.FontColor);
         if (source.FontName is not null) target.FontName = source.FontName;
         if (source.FontSize.HasValue) target.FontSize = source.FontSize.Value;
@@ -117,7 +109,6 @@ public static class StyleManager
         if (source.FontStretch.HasValue) target.FontStretch = source.FontStretch.Value;
         if (source.Scale is not null && source.Scale.Count == 2) target.Scale = new Vector2(source.Scale[0], source.Scale[1]);
 
-        // Per-state animation
         if (source.Animation is not null)
         {
             target.Animation = new AnimationInfo(
@@ -135,7 +126,6 @@ public static class StyleManager
             return Colors.Transparent;
         }
 
-        // Case 1: Hex string like "#RRGGBB" or "#RRGGBBAA"
         if (colorObj is string colorStr)
         {
             if (string.IsNullOrEmpty(colorStr) || !colorStr.StartsWith("#"))
@@ -166,7 +156,6 @@ public static class StyleManager
             }
         }
 
-        // Case 2: List of numbers like [R, G, B] or [R, G, B, A]
         if (colorObj is List<object> colorList)
         {
             try

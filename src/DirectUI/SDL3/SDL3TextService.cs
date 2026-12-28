@@ -1,7 +1,7 @@
 ﻿using DirectUI.Core;
 using SDL3;
 using System.Numerics;
-using Vortice.DirectWrite; // For FontWeight, FontStyle, FontStretch
+using Vortice.DirectWrite;
 
 namespace DirectUI.Backends.SDL3;
 
@@ -11,21 +11,16 @@ public unsafe class SDL3TextService : ITextService
     private readonly Dictionary<TextLayoutCacheKey, ITextLayout> _textLayoutCache = new();
     private readonly Dictionary<(string, FontKey), Vector2> _textSizeCache = new();
 
-    // This factor compensates for the perceptual size difference between DirectWrite and FreeType rendering.
     private const float FONT_SCALE_FACTOR = 1.125f;
 
-    // Internal static dictionary for font file paths for SDL3
     private static readonly Dictionary<string, Dictionary<FontWeight, string>> s_sdlFontFilePaths = new();
-    private static bool s_defaultFontsRegistered = false; // Flag to ensure registration happens only once
+    private static bool s_defaultFontsRegistered = false;
 
-    // Internal cache key structs
     internal readonly struct FontKey(string fontName, int fontSize, FontWeight fontWeight) : IEquatable<FontKey>
     {
         private readonly string FontName = fontName;
-        private readonly int FontSize = fontSize; // Stored as integer atlas size
+        private readonly int FontSize = fontSize;
         private readonly FontWeight FontWeight = fontWeight;
-        // FontStyle and FontStretch are not directly supported by TTF.OpenFont,
-        // so we omit them from the key or map them to file paths.
 
         public bool Equals(FontKey other) => FontName == other.FontName && FontSize.Equals(other.FontSize) && FontWeight == other.FontWeight;
         public override bool Equals(object? obj) => obj is FontKey other && Equals(other);
@@ -35,7 +30,7 @@ public unsafe class SDL3TextService : ITextService
     internal readonly struct TextLayoutCacheKey(string text, ButtonStyle style, Vector2 maxSize, Alignment alignment) : IEquatable<TextLayoutCacheKey>
     {
         private readonly string Text = text;
-        private readonly FontKey FontKey = new(style.FontName, (int)Math.Round(style.FontSize * FONT_SCALE_FACTOR), style.FontWeight); // Cache by actual font properties
+        private readonly FontKey FontKey = new(style.FontName, (int)Math.Round(style.FontSize * FONT_SCALE_FACTOR), style.FontWeight);
         private readonly Vector2 MaxSize = maxSize;
         private readonly HAlignment HAlign = alignment.Horizontal;
         private readonly VAlignment VAlign = alignment.Vertical;
@@ -46,13 +41,8 @@ public unsafe class SDL3TextService : ITextService
 
     public SDL3TextService()
     {
-        // TTF.Init() should be called globally ONCE, not per instance.
-        // It's handled by SDL3WindowHost now.
     }
 
-    /// <summary>
-    /// Registers default font paths for SDL_ttf. This should be called once globally.
-    /// </summary>
     internal static void RegisterDefaultFonts()
     {
         if (s_defaultFontsRegistered) return;
@@ -75,9 +65,6 @@ public unsafe class SDL3TextService : ITextService
         s_defaultFontsRegistered = true;
     }
 
-    /// <summary>
-    /// Attempts to retrieve the file path for a registered font variant for SDL_ttf.
-    /// </summary>
     internal static bool TryGetSdlFontFilePath(string familyName, FontWeight weight, out string? filePath)
     {
         filePath = null;
@@ -87,13 +74,11 @@ public unsafe class SDL3TextService : ITextService
             {
                 return true;
             }
-            // Fallback to Normal weight if specific weight not found
             if (variants.TryGetValue(FontWeight.Normal, out filePath))
             {
                 return true;
             }
         }
-        // Fallback to Arial if original family not found
         if (s_sdlFontFilePaths.TryGetValue("Arial", out var arialVariants) && arialVariants.TryGetValue(FontWeight.Normal, out filePath))
         {
             Console.WriteLine($"Warning: Font family '{familyName}' (weight {weight}) not found. Falling back to Arial.");
@@ -118,7 +103,6 @@ public unsafe class SDL3TextService : ITextService
             return nint.Zero;
         }
 
-        // Open font using SDL_ttf
         fontPtr = TTF.OpenFont(filePath, fontSize);
 
         if (fontPtr == nint.Zero)
@@ -177,7 +161,7 @@ public unsafe class SDL3TextService : ITextService
         if (fontPtr == nint.Zero)
         {
             Console.WriteLine($"Error: Font not found for text layout '{text}'");
-            return new SDL3TextLayout("", nint.Zero); // Return a dummy layout
+            return new SDL3TextLayout("", nint.Zero);
         }
 
         var newLayout = new SDL3TextLayout(text, fontPtr);
@@ -188,7 +172,6 @@ public unsafe class SDL3TextService : ITextService
     public void Cleanup()
     {
         Console.WriteLine("SDL3TextService Cleanup: Disposing cached resources...");
-        // Close fonts for this specific instance's cache
         foreach (var fontPtr in _fontCache.Values)
         {
             if (fontPtr != nint.Zero)
@@ -200,7 +183,6 @@ public unsafe class SDL3TextService : ITextService
         _textLayoutCache.Clear();
         _textSizeCache.Clear();
 
-        // TTF.Quit() is now handled globally by SDL3WindowHost
         Console.WriteLine("SDL3TextService Cleanup finished.");
     }
 }

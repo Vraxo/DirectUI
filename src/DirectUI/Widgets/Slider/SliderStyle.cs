@@ -20,7 +20,7 @@ public class SliderStyle
 
     public BoxStyle ForegroundHover { get; set; } = new()
     {
-        FillColor = DefaultTheme.AccentBorder, // Brighter version for hover
+        FillColor = DefaultTheme.AccentBorder,
         BorderColor = DefaultTheme.Transparent,
         Roundness = 0.5f,
         BorderLength = 0.0f
