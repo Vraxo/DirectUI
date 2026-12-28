@@ -1,10 +1,11 @@
-﻿using Raylib_cs;
+﻿using DirectUI.Input;
+using Raylib_cs;
 using SDL3;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using static SDL3.SDL;
 
-namespace DirectUI.Input;
+namespace DirectUI.Backends.Raylib;
 
 internal static class RaylibInputAdapter
 {
