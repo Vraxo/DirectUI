@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.12.35527.113
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DirectUI", "DirectUI\DirectUI.csproj", "{98013F4B-3C5D-4C6A-9F38-3AA5B2FAC20E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DirectUI", "src\DirectUI\DirectUI.csproj", "{98013F4B-3C5D-4C6A-9F38-3AA5B2FAC20E}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{BE68690B-E912-43D6-BCDB-AB6B52BF22A3}"
 	ProjectSection(SolutionItems) = preProject
@@ -11,15 +11,15 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		Todo.txt = Todo.txt
 	EndProjectSection
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Daw", "Daw\Daw.csproj", "{2D1E0291-1E35-4A45-9914-3BA986B91475}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Daw", "src\Daw\Daw.csproj", "{2D1E0291-1E35-4A45-9914-3BA986B91475}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sonorize", "Sonorize\Sonorize.csproj", "{D10FD6CF-8C6A-4727-8196-55BDC4629084}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sonorize", "src\Sonorize\Sonorize.csproj", "{D10FD6CF-8C6A-4727-8196-55BDC4629084}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bankan", "Bankan\Bankan.csproj", "{8A96DD6A-9940-4971-91AA-AB57187B8833}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bankan", "src\Bankan\Bankan.csproj", "{8A96DD6A-9940-4971-91AA-AB57187B8833}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tagra", "Tagra\Tagra.csproj", "{EC4C38F8-DAA7-4AEB-B6FA-422DFBFC06E8}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tagra", "src\Tagra\Tagra.csproj", "{EC4C38F8-DAA7-4AEB-B6FA-422DFBFC06E8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CherrisEditor", "CherrisEditor\CherrisEditor.csproj", "{9AAF239E-FFCD-42B0-8648-9079CE23B64F}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CherrisEditor", "src\CherrisEditor\CherrisEditor.csproj", "{9AAF239E-FFCD-42B0-8648-9079CE23B64F}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cherris", "..\Cherris\Cherris\Cherris.csproj", "{09154824-3E23-FACC-A270-A06682B0EE30}"
 EndProject

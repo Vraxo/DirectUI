@@ -8,8 +8,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Cherris\Apexverse\Apexverse.csproj" />
-    <ProjectReference Include="..\..\Cherris\Cherris\Cherris.csproj" />
+    <ProjectReference Include="..\..\..\Cherris\Apexverse\Apexverse.csproj" />
+    <ProjectReference Include="..\..\..\Cherris\Cherris\Cherris.csproj" />
     <ProjectReference Include="..\DirectUI\DirectUI.csproj" />
   </ItemGroup>
 

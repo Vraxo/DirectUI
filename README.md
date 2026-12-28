@@ -6,12 +6,12 @@ DirectUI is a .NET UI library with drawing backends for Direct2D, Raylib, SDL3, 
 
 | Project | Description |
 | --- | --- |
-| [DirectUI](DirectUI/) | UI library, widgets, layout, and rendering backends |
-| [Bankan](Bankan/) | Kanban board |
-| [Daw](Daw/) | Digital audio workstation |
-| [Sonorize](Sonorize/) | Audio player |
-| [Tagra](Tagra/) | Tagging application |
-| [CherrisEditor](CherrisEditor/) | Editor for the external Cherris projects |
+| [DirectUI](src/DirectUI/) | UI library, widgets, layout, and rendering backends |
+| [Bankan](src/Bankan/) | Kanban board |
+| [Daw](src/Daw/) | Digital audio workstation |
+| [Sonorize](src/Sonorize/) | Audio player |
+| [Tagra](src/Tagra/) | Tagging application |
+| [CherrisEditor](src/CherrisEditor/) | Editor for the external Cherris projects |
 
 ## 🔧 Build and run
 
@@ -20,8 +20,8 @@ Install the [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0). The 
 Build the library or run an application from the repository root:
 
 ```sh
-dotnet build DirectUI/DirectUI.csproj
-dotnet run --project Bankan/Bankan.csproj
+dotnet build src/DirectUI/DirectUI.csproj
+dotnet run --project src/Bankan/Bankan.csproj
 ```
 
 Replace `Bankan` with another application project to run it. The solution and CherrisEditor also reference `../Cherris/Cherris/Cherris.csproj` and `../Cherris/Apexverse/Apexverse.csproj`, which are not included in this repository. Those projects must be present at those paths to build the full solution or CherrisEditor.
