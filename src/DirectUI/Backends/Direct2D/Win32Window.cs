@@ -32,7 +32,7 @@ public abstract class Win32Window : IDisposable
         Width = _initialWidth;
         Height = _initialHeight;
         _windowClassName = className ?? ("Win32Window_" + Guid.NewGuid().ToString("N"));
-        _wndProcDelegate = WindowProcedure;
+        _wndProcDelegate = Win32MessageRouter.WindowProcedure;
 
         _messageHandlers = new Dictionary<uint, Func<IntPtr, IntPtr, IntPtr, IntPtr>>();
         InitializeMessageHandlers();
@@ -40,24 +40,24 @@ public abstract class Win32Window : IDisposable
 
     private void InitializeMessageHandlers()
     {
-        _messageHandlers.Add(NativeMethods.WM_PAINT, Handle_WmPaint);
-        _messageHandlers.Add(NativeMethods.WM_SIZE, Handle_WmSize);
-        _messageHandlers.Add(NativeMethods.WM_MOUSEMOVE, Handle_WmMouseMove);
-        _messageHandlers.Add(NativeMethods.WM_LBUTTONDOWN, (h, w, l) => Handle_WmMouseButton(MouseButton.Left, h, w, l, true));
-        _messageHandlers.Add(NativeMethods.WM_LBUTTONUP, (h, w, l) => Handle_WmMouseButton(MouseButton.Left, h, w, l, false));
-        _messageHandlers.Add(NativeMethods.WM_RBUTTONDOWN, (h, w, l) => Handle_WmMouseButton(MouseButton.Right, h, w, l, true));
-        _messageHandlers.Add(NativeMethods.WM_MBUTTONDOWN, (h, w, l) => Handle_WmMouseButton(MouseButton.Middle, h, w, l, true));
-        _messageHandlers.Add(NativeMethods.WM_MBUTTONUP, (h, w, l) => Handle_WmMouseButton(MouseButton.Middle, h, w, l, false));
-        _messageHandlers.Add(NativeMethods.WM_XBUTTONDOWN, (h, w, l) => Handle_WmXMouseButton(h, w, l, true));
-        _messageHandlers.Add(NativeMethods.WM_XBUTTONUP, (h, w, l) => Handle_WmXMouseButton(h, w, l, false));
-        _messageHandlers.Add(NativeMethods.WM_MOUSEWHEEL, Handle_WmMouseWheel);
-        _messageHandlers.Add(NativeMethods.WM_KEYDOWN, (h, w, l) => Handle_WmKey(true, h, w, l));
-        _messageHandlers.Add(NativeMethods.WM_KEYUP, (h, w, l) => Handle_WmKey(false, h, w, l));
-        _messageHandlers.Add(NativeMethods.WM_SYSKEYUP, (h, w, l) => Handle_WmKey(false, h, w, l));
-        _messageHandlers.Add(NativeMethods.WM_CHAR, Handle_WmChar);
-        _messageHandlers.Add(NativeMethods.WM_CLOSE, Handle_WmClose);
-        _messageHandlers.Add(NativeMethods.WM_DESTROY, Handle_WmDestroy);
-        _messageHandlers.Add(NativeMethods.WM_NCDESTROY, Handle_WmNcDestroy);
+        _messageHandlers.Add(NativeMethods.WM_PAINT, (h, w, l) => Win32LifecycleMessages.Handle_WmPaint(this, h, w, l));
+        _messageHandlers.Add(NativeMethods.WM_SIZE, (h, w, l) => Win32LifecycleMessages.Handle_WmSize(this, h, w, l));
+        _messageHandlers.Add(NativeMethods.WM_MOUSEMOVE, (h, w, l) => Win32MouseMessages.Handle_WmMouseMove(this, h, w, l));
+        _messageHandlers.Add(NativeMethods.WM_LBUTTONDOWN, (h, w, l) => Win32MouseMessages.Handle_WmMouseButton(this, MouseButton.Left, h, w, l, true));
+        _messageHandlers.Add(NativeMethods.WM_LBUTTONUP, (h, w, l) => Win32MouseMessages.Handle_WmMouseButton(this, MouseButton.Left, h, w, l, false));
+        _messageHandlers.Add(NativeMethods.WM_RBUTTONDOWN, (h, w, l) => Win32MouseMessages.Handle_WmMouseButton(this, MouseButton.Right, h, w, l, true));
+        _messageHandlers.Add(NativeMethods.WM_MBUTTONDOWN, (h, w, l) => Win32MouseMessages.Handle_WmMouseButton(this, MouseButton.Middle, h, w, l, true));
+        _messageHandlers.Add(NativeMethods.WM_MBUTTONUP, (h, w, l) => Win32MouseMessages.Handle_WmMouseButton(this, MouseButton.Middle, h, w, l, false));
+        _messageHandlers.Add(NativeMethods.WM_XBUTTONDOWN, (h, w, l) => Win32MouseMessages.Handle_WmXMouseButton(this, h, w, l, true));
+        _messageHandlers.Add(NativeMethods.WM_XBUTTONUP, (h, w, l) => Win32MouseMessages.Handle_WmXMouseButton(this, h, w, l, false));
+        _messageHandlers.Add(NativeMethods.WM_MOUSEWHEEL, (h, w, l) => Win32MouseMessages.Handle_WmMouseWheel(this, h, w, l));
+        _messageHandlers.Add(NativeMethods.WM_KEYDOWN, (h, w, l) => Win32KeyboardMessages.Handle_WmKey(this, true, h, w, l));
+        _messageHandlers.Add(NativeMethods.WM_KEYUP, (h, w, l) => Win32KeyboardMessages.Handle_WmKey(this, false, h, w, l));
+        _messageHandlers.Add(NativeMethods.WM_SYSKEYUP, (h, w, l) => Win32KeyboardMessages.Handle_WmKey(this, false, h, w, l));
+        _messageHandlers.Add(NativeMethods.WM_CHAR, (h, w, l) => Win32KeyboardMessages.Handle_WmChar(this, h, w, l));
+        _messageHandlers.Add(NativeMethods.WM_CLOSE, (h, w, l) => Win32LifecycleMessages.Handle_WmClose(this, h, w, l));
+        _messageHandlers.Add(NativeMethods.WM_DESTROY, (h, w, l) => Win32LifecycleMessages.Handle_WmDestroy(this, h, w, l));
+        _messageHandlers.Add(NativeMethods.WM_NCDESTROY, (h, w, l) => Win32LifecycleMessages.Handle_WmNcDestroy(this, h, w, l));
     }
 
     public bool Create(IntPtr owner = default, uint? style = null, int? x = null, int? y = null)
@@ -162,47 +162,6 @@ public abstract class Win32Window : IDisposable
         Console.WriteLine($"Window created: {_hwnd}"); return true;
     }
 
-    private static IntPtr WindowProcedure(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam)
-    {
-        Win32Window? window = null;
-
-        if (msg == NativeMethods.WM_NCCREATE)
-        {
-            var cs = Marshal.PtrToStructure<NativeMethods.CREATESTRUCT>(lParam);
-            var handle = GCHandle.FromIntPtr(cs.lpCreateParams);
-            window = handle.Target as Win32Window;
-
-            NativeMethods.SetWindowLongPtr(hWnd, NativeMethods.GWLP_USERDATA, GCHandle.ToIntPtr(handle));
-            Console.WriteLine($"WM_NCCREATE: Associated instance with HWND {hWnd}");
-        }
-        else
-        {
-            IntPtr ptr = NativeMethods.GetWindowLongPtr(hWnd, NativeMethods.GWLP_USERDATA);
-
-            if (ptr != IntPtr.Zero)
-            {
-                var handle = GCHandle.FromIntPtr(ptr);
-                window = handle.Target as Win32Window;
-            }
-        }
-
-        if (window is null)
-        {
-            return NativeMethods.DefWindowProc(hWnd, msg, wParam, lParam);
-        }
-
-        try
-        {
-            return window.HandleMessage(hWnd, msg, wParam, lParam);
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error handling msg {msg}: {ex}");
-        }
-
-        return NativeMethods.DefWindowProc(hWnd, msg, wParam, lParam);
-    }
-
     protected virtual IntPtr HandleMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam)
     {
         if (_messageHandlers.TryGetValue(msg, out var handler))
@@ -212,120 +171,53 @@ public abstract class Win32Window : IDisposable
         return NativeMethods.DefWindowProc(hWnd, msg, wParam, lParam);
     }
 
-    private IntPtr Handle_WmPaint(IntPtr hWnd, IntPtr wParam, IntPtr lParam)
+    internal IntPtr DispatchMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam)
     {
-        OnPaint();
-        return IntPtr.Zero;
+        return HandleMessage(hWnd, msg, wParam, lParam);
     }
 
-    private IntPtr Handle_WmSize(IntPtr hWnd, IntPtr wParam, IntPtr lParam)
+    internal bool IsOwnerless => OwnerHandle == IntPtr.Zero;
+
+    internal void RaisePaint() => OnPaint();
+
+    internal void RaiseSize(int width, int height)
     {
-        Width = NativeMethods.LoWord(lParam);
-        Height = NativeMethods.HiWord(lParam);
-        OnSize(Width, Height);
-        return IntPtr.Zero;
+        Width = width;
+        Height = height;
+        OnSize(width, height);
     }
 
-    private IntPtr Handle_WmMouseMove(IntPtr hWnd, IntPtr wParam, IntPtr lParam)
+    internal void RaiseMouseMove(int x, int y) => OnMouseMove(x, y);
+
+    internal void RaiseMouseDown(MouseButton button, int x, int y) => OnMouseDown(button, x, y);
+
+    internal void RaiseMouseUp(MouseButton button, int x, int y) => OnMouseUp(button, x, y);
+
+    internal void RaiseMouseWheel(float delta) => OnMouseWheel(delta);
+
+    internal void RaiseKeyDown(Keys key) => OnKeyDown(key);
+
+    internal void RaiseKeyUp(Keys key) => OnKeyUp(key);
+
+    internal void RaiseChar(char c) => OnChar(c);
+
+    internal bool RaiseClose() => OnClose();
+
+    internal void RaiseDestroy() => OnDestroy();
+
+    internal void ReleaseGcHandle()
     {
-        OnMouseMove(NativeMethods.LoWord(lParam), NativeMethods.HiWord(lParam));
-        return IntPtr.Zero;
-    }
-
-    private IntPtr Handle_WmMouseButton(MouseButton button, IntPtr hWnd, IntPtr wParam, IntPtr lParam, bool isDown)
-    {
-        if (isDown) NativeMethods.SetCapture(hWnd);
-        else NativeMethods.ReleaseCapture();
-
-        if (isDown) OnMouseDown(button, NativeMethods.LoWord(lParam), NativeMethods.HiWord(lParam));
-        else OnMouseUp(button, NativeMethods.LoWord(lParam), NativeMethods.HiWord(lParam));
-        return IntPtr.Zero;
-    }
-
-    private IntPtr Handle_WmXMouseButton(IntPtr hWnd, IntPtr wParam, IntPtr lParam, bool isDown)
-    {
-        short xButton = NativeMethods.HiWord(wParam);
-        MouseButton button = (xButton == 1) ? MouseButton.XButton1 : MouseButton.XButton2;
-
-        if (isDown) NativeMethods.SetCapture(hWnd);
-        else NativeMethods.ReleaseCapture();
-
-        if (isDown) OnMouseDown(button, NativeMethods.LoWord(lParam), NativeMethods.HiWord(lParam));
-        else OnMouseUp(button, NativeMethods.LoWord(lParam), NativeMethods.HiWord(lParam));
-        return IntPtr.Zero;
-    }
-
-    private IntPtr Handle_WmMouseWheel(IntPtr hWnd, IntPtr wParam, IntPtr lParam)
-    {
-        short wheelDelta = NativeMethods.HiWord(wParam);
-        OnMouseWheel((float)wheelDelta / 120.0f);
-        return IntPtr.Zero;
-    }
-
-    private IntPtr Handle_WmKey(bool isDown, IntPtr hWnd, IntPtr wParam, IntPtr lParam)
-    {
-        Keys key = (Keys)wParam;
-        if (isDown) OnKeyDown(key);
-        else OnKeyUp(key);
-        return IntPtr.Zero;
-    }
-
-    private IntPtr Handle_WmChar(IntPtr hWnd, IntPtr wParam, IntPtr lParam)
-    {
-        OnChar((char)wParam);
-        return IntPtr.Zero;
-    }
-
-    private IntPtr Handle_WmClose(IntPtr hWnd, IntPtr wParam, IntPtr lParam)
-    {
-        if (OnClose())
-        {
-            NativeMethods.DestroyWindow(hWnd);
-        }
-        return IntPtr.Zero;
-    }
-
-    private IntPtr Handle_WmDestroy(IntPtr hWnd, IntPtr wParam, IntPtr lParam)
-    {
-        Console.WriteLine($"WM_DESTROY for {_hwnd}.");
-        Win32WindowHost.UnregisterWindow(this);
-        OnDestroy();
-
-        if (OwnerHandle == IntPtr.Zero)
-        {
-            Win32WindowHost.Exit();
-        }
-        return IntPtr.Zero;
-    }
-
-    private IntPtr Handle_WmNcDestroy(IntPtr hWnd, IntPtr wParam, IntPtr lParam)
-    {
-        Console.WriteLine($"WM_NCDESTROY: Releasing GCHandle for {hWnd}.");
-
-        IntPtr ptr = NativeMethods.GetWindowLongPtr(hWnd, NativeMethods.GWLP_USERDATA);
-
-        if (ptr != IntPtr.Zero)
-        {
-            var handle = GCHandle.FromIntPtr(ptr);
-
-            if (handle.IsAllocated)
-            {
-                handle.Free();
-            }
-
-            NativeMethods.SetWindowLongPtr(hWnd, NativeMethods.GWLP_USERDATA, IntPtr.Zero);
-        }
-
         if (_gcHandle.IsAllocated)
         {
             _gcHandle.Free();
             _gcHandle = default;
         }
-
-        _hwnd = IntPtr.Zero;
-        return IntPtr.Zero;
     }
 
+    internal void ClearHwnd()
+    {
+        _hwnd = IntPtr.Zero;
+    }
 
     public void Close()
     {
